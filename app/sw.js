@@ -1,11 +1,28 @@
 'use strict';
-const SHELL='qandil-app-shell-v3';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','index.html','data.js'])).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!=='qandil-pages-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+const SHELL='qandil-app-shell-v4';
+const STATIC=['./','index.html','data.js','../math.js','../scoring.js'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>Promise.all(STATIC.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!=='qandil-pages-v1'&&k!=='qandil-app-shell-v3').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+function netFirst(req,key,ms){
+  const cache=caches.open(SHELL);
+  const net=fetch(req).then(r=>{if(r&&r.ok){const cl=r.clone();cache.then(c=>c.put(key,cl));}return r;});
+  const fallback=()=>cache.then(c=>c.match(key)).then(h=>h||net);
+  return new Promise((res,rej)=>{
+    let done=false;const t=setTimeout(()=>{fallback().then(r=>{if(!done){done=true;res(r);}},()=>{});},ms);
+    net.then(r=>{if(!done){done=true;clearTimeout(t);res(r);}},()=>{clearTimeout(t);if(!done){done=true;fallback().then(res,rej);}});
+  });
+}
+function staleFirst(req){
+  return caches.open(SHELL).then(c=>c.match(req.url).then(h=>{
+    const net=fetch(req).then(r=>{if(r&&r.ok)c.put(req.url,r.clone());return r;});
+    if(h){net.catch(()=>{});return h;}
+    return net;
+  }));
+}
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  if(new URL(e.request.url).pathname.endsWith('/data.js')){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cl=r.clone();caches.open(SHELL).then(c=>c.put('data.js',cl));}return r;}).catch(()=>caches.match('data.js')));return;}
-  if(e.request.mode==='navigate'){
-    e.respondWith(fetch(e.request).then(r=>{if(r.ok){const cl=r.clone();caches.open(SHELL).then(c=>c.put('index.html',cl));}return r;}).catch(()=>caches.match('index.html')));
-  }
+  const req=e.request;if(req.method!=='GET')return;
+  const u=new URL(req.url);if(u.origin!==location.origin)return;
+  if(u.pathname.endsWith('/data.js')){e.respondWith(netFirst(req,'data.js',5000));return;}
+  if(u.pathname.endsWith('/math.js')||u.pathname.endsWith('/scoring.js')){e.respondWith(staleFirst(req));return;}
+  if(req.mode==='navigate'){e.respondWith(netFirst(req,'index.html',5000));}
 });
