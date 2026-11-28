@@ -496,7 +496,7 @@ async function startWrongs(){
   items.sort((a,b)=>((a.wrec.corrected)?1:0)-((b.wrec.corrected)?1:0));
   window.__pendingLegacy=w.length-items.length;
   if(!items.length){view().innerHTML=header()+barHTML('مراجعة أخطائي',false)+'<div class="card center" style="margin-top:14px">'+(w.length?'عندك '+ar(w.length)+' سؤالًا مخطئًا قيد المراجعة، سيظهر حله عند اعتماده.':'لا توجد أخطاء مسجلة حاليًا.')+'</div>';return;}
-  if(window.__pendingLegacy>0)try{alert('عندك '+ar(window.__pendingLegacy)+' سؤالًا مخطئًا قديمًا قيد المراجعة، سيظهر حله عند اعتماده.');}catch(e){}
+  if(window.__pendingLegacy>0)try{const t=document.createElement('div');t.textContent='متاح الآن '+ar(items.length)+' سؤالًا للمراجعة. '+ar(window.__pendingLegacy)+' سؤالًا قديمًا قيد المراجعة وسيظهر عند اعتماده.';t.style.cssText='position:fixed;left:10px;right:10px;bottom:14px;background:#0f2a47;color:#fff;border:1px solid #c9a24a;border-radius:10px;padding:10px 12px;font-size:13px;z-index:9999;text-align:center;direction:rtl;pointer-events:none';document.body.appendChild(t);setTimeout(()=>t.remove(),7000);}catch(e){}
   newSession({mode:'wrongs',sid:'wrongs',title:'مراجعة أخطائي',items,timed:null});
 }
 function newSession(s){
