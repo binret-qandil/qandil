@@ -446,7 +446,7 @@ function lessonList(kind){ // kind: 'tests' | 'train'
   for(const A of ALL_LESSONS){
     const L=TOPICS.lessons.find(x=>x.id===A.id);
     if(!L||(kind==='tests'&&!L.tests.length)){
-      if(kind==='tests'&&L&&!A.t)continue;
+      if(kind==='tests'&&L&&!A.t&&L.trainPages.length){h+=`<div class="card lesson open"><div class="lesson-head" onclick="this.parentElement.classList.toggle('open')"><span class="t">${ar(L.id)}. ${esc(L.name)}</span><span class="n">▾</span></div><div class="lesson-body"><div class="note" style="font-size:12px">لا يوجد اختبار مستقل لهذا الدرس في المذكرة. التدريب متاح:</div><div class="row"><button class="pill" onclick="startTrain(${L.id})"><span>تدريب: ${esc(L.name)}</span><span class="c">${ar(L.trainQ)} سؤالًا</span></button></div></div></div>`;continue;}
       if(kind==='tests'&&!A.t)continue;
       h+=`<div class="card lesson" style="opacity:.85"><div class="lesson-head"><span class="t">${ar(A.id)}. ${esc(A.n)}</span><span class="n" style="font-size:12px;color:#8a6a00">قيد التجهيز والمراجعة</span></div></div>`;continue;
     }
@@ -704,4 +704,4 @@ boot().catch(e=>{view().innerHTML='<div class="spin">تعذر تحميل بيا�
   <div id="zoomview" onclick="if(event.target===this)closeZoom()"><img id="zoomimg" alt="السؤال مكبّر"></div>
 </div>
 </body>
-                          </html>
+     </html>
