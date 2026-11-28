@@ -109,7 +109,7 @@ const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const letters=['أ','ب','ج','د'];
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Zoom overlay */
-let zoomScale=1;
+let zoomScale=1;const BIGSTEM=new Set(['p084-q01']);const FIGOK=new Set(['p084-q01','p091-q07']);const ROWCAP={'p091-q07':1.4};
 function fitImg(im){
   try{
     const box=im.parentElement;if(!box||im.dataset.fit)return;im.dataset.fit='1';
@@ -129,6 +129,7 @@ function fitImg(im){
       while(st.length){const u=st.pop(),cx=u%gw,cy=(u/gw)|0;n+=cell[u];x0=Math.min(x0,cx);x1=Math.max(x1,cx);y0=Math.min(y0,cy);y1=Math.max(y1,cy);
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const v=ny*gw+nx;if(cell[v]&&!seen[v]){seen[v]=1;st.push(v);}}}
       if(n>=25){let a=1e9,b=-1,c2=1e9,e=-1;for(let j=y0*G;j<Math.min(H-M,y1*G+G);j++)for(let i=x0*G;i<Math.min(W-M,x1*G+G);i++)if(teal(i,j)){if(i<a)a=i;if(i>b)b=i;if(j<c2)c2=j;if(j>e)e=j;}labels.push({x0:a,x1:b,y0:c2,y1:e});}}
+    for(let li=labels.length-1;li>=0;li--){const L=labels[li],bw=L.x1-L.x0+1,bh=L.y1-L.y0+1;if(bw>=22&&bh>=22){let t=0;for(let j=L.y0;j<=L.y1;j++)for(let i=L.x0;i<=L.x1;i++)if(teal(i,j))t++;if(t/(bw*bh)>0.5)labels.splice(li,1);}} /* drop the filled question-number circle */
     if(labels.length<2)return fallback();
     function fallback(){ // no choice labels found: whole image fitted to width, nothing cropped
       im.style.cssText='width:100%;max-width:100%;height:auto;display:block;margin:0 auto';}
@@ -146,7 +147,7 @@ function fitImg(im){
     rows.forEach((r,ri)=>{r.lo=ri?bnd[ri-1]:-1e9;r.hi=ri<rows.length-1?bnd[ri]:1e9;});
     for(const r of rows){r.items.sort((p,q)=>q.x1-p.x1);
       r.items.forEach((L,k)=>{const nx=r.items[k+1];const xa=nx?nx.x1+3:M,xb=Math.min(W-M-1,L.x1+14);
-        let ya=L.y0,yb=L.y1;const lh=L.y1-L.y0+1,ymin=Math.max(r.lo,L.y0-Math.round(lh*1.8)),ymax=Math.min(r.hi,L.y1+Math.round(lh*1.8));
+        let ya=L.y0,yb=L.y1;const lh=L.y1-L.y0+1,ymin=Math.max(r.lo,L.y0-Math.round(lh*((rows.indexOf(r)===0&&ROWCAP[im.dataset.q])?ROWCAP[im.dataset.q]:1.8))),ymax=Math.min(r.hi,L.y1+Math.round(lh*1.8));
         for(;;){let t=-1;for(let j=ya-1;j>=Math.max(M,ymin,ya-12);j--)if(rowHas(xa,xb,j,j)){t=j;break;}if(t<0)break;ya=t;}
         for(;;){let t=-1;for(let j=yb+1;j<=Math.min(H-M-1,ymax,yb+6);j++)if(rowHas(xa,xb,j,j)){t=j;}if(t<0)break;yb=t;}
         // tight x bbox
@@ -154,9 +155,9 @@ function fitImg(im){
         if(b>=a)pieces.push({x0:Math.max(1,a-4),x1:Math.min(W-2,b+4),y0:ya,y1:yb,row:rows.indexOf(r),k});});}
     const cTop=Math.min(...pieces.map(p=>p.y0)),cBot=Math.max(...pieces.map(p=>p.y1));
     // other regions: above choices (stem) and below (figure)
-    function bandsIn(ya,yb){const out=[];let st=-1,gap=0;
+    function bandsIn(ya,yb,GP){GP=GP||6;const out=[];let st=-1,gap=0;
       for(let j=Math.max(M,ya);j<=Math.min(H-M-1,yb);j++){let has=false;for(let i=M;i<W-M;i++)if(strong0(i,j)){has=true;break;}
-        if(has){if(st<0)st=j;gap=0;}else if(st>=0){gap++;if(gap>=6){out.push([st,j-gap]);st=-1;gap=0;}}}
+        if(has){if(st<0)st=j;gap=0;}else if(st>=0){gap++;if(gap>=GP){out.push([st,j-gap]);st=-1;gap=0;}}}
       if(st>=0)out.push([st,Math.min(H-M-1,yb)]);
       return out.map(([y0,y1])=>{let a=1e9,b=-1;for(let j=y0;j<=y1;j++)for(let i=M;i<W-M;i++)if(strong0(i,j)){if(i<a)a=i;if(i>b)b=i;}return {x0:a,x1:b,y0,y1};}).filter(r=>r.x1-r.x0>=4||r.y1-r.y0>=4);}
     const plan=[];const flow=document.createElement('div');flow.className='flow';flow.onclick=()=>zoomImg(im.src);
@@ -167,7 +168,8 @@ function fitImg(im){
       g.drawImage(im,xa,ya,w,h,0,0,cv.width,cv.height);parent.appendChild(cv);}
     function section(bs,textScale){for(const r of bs){const row=document.createElement('div');row.className='frow';
       const w=r.x1-r.x0+1,h=r.y1-r.y0+1;
-      if(w/h>5&&w*textScale>avail){ // text line: break at word gaps, wrap right to left
+      if(w/h>5&&w*textScale>avail&&avail/w>=0.68){chunk(row,r.x0,r.x1,r.y0,r.y1,avail/w);}
+      else if(w/h>5&&w*textScale>avail){ // text line: break at word gaps, wrap right to left
         row.classList.add('wrap');
         const cols=[];for(let i=r.x0;i<=r.x1;i++){let hv=false;for(let j=r.y0;j<=r.y1;j++)if(ink(i,j)){hv=true;break;}cols.push(hv);}
         const words=[];let a=-1,g=0;for(let k=0;k<cols.length;k++){if(cols[k]){if(a<0)a=k;g=0;}else if(a>=0){g++;if(g>=5){words.push([r.x0+a,r.x0+k-g]);a=-1;g=0;}}}
@@ -178,10 +180,10 @@ function fitImg(im){
         words.forEach(([xa,xb],k)=>{const tall=wh[k]>1.45*med&&k>0;
           if(!tall||!cur){cur=document.createElement('div');cur.style.cssText='display:flex;flex-wrap:nowrap;align-items:flex-end;gap:8px';row.appendChild(cur);}
           chunk(cur,xa,xb,r.y0,r.y1,Math.min(textScale,avail/(xb-xa+1)));});
-      }else chunk(row,r.x0,r.x1,r.y0,r.y1,Math.min(w/h>5?textScale:1,avail/w));
+      }else chunk(row,r.x0,r.x1,r.y0,r.y1,Math.min(w/h>5?textScale:(BIGSTEM.has(im.dataset.q||'')?1.6:1),avail/w));
       flow.appendChild(row);}}
-    const stemBands=bandsIn(M,cTop-1);
-    if(stemBands.some(b=>(b.x1-b.x0+1)/(b.y1-b.y0+1)<=5&&(b.y1-b.y0+1)>70)){(window.__fit=window.__fit||[]).push({q:window.__curQ||'',ok:false,why:'figure above choices'});im.style.display='';return fallback();}
+    const stemBands=bandsIn(M,cTop-1,14);
+    if(!FIGOK.has(im.dataset.q||'')&&stemBands.some(b=>(b.x1-b.x0+1)/(b.y1-b.y0+1)<=5&&(b.y1-b.y0+1)>70)){(window.__fit=window.__fit||[]).push({q:window.__curQ||'',ok:false,why:'figure above choices'});im.style.display='';return fallback();}
     section(stemBands,0.85);
     const ch=document.createElement('div');ch.className='fch';
     pieces.sort((p,q)=>p.row-q.row||p.k-q.k);
@@ -508,7 +510,7 @@ function renderQ(){
   <div class="prog"><i style="width:${Math.round((i)/n*100)}%"></i></div>
   <div class="qcard">
     <div class="qnum">سؤال ${ar(i+1)} من ${ar(n)} · صفحة ${ar(it.page)} من المذكرة</div>
-    <div class="qimg"><img src="${q.readerImage||q.image}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير 🔍</div></div>
+    <div class="qimg"><img src="${q.readerImage||q.image}" data-q="${q.id}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير 🔍</div></div>
     ${it.wrec?`<div class="wrec">إجابتك الخاطئة: <b>${esc(fmtAns(q,it.wrec.a))}</b>${it.wrec.corrected?' · <span class="wok">صحّحتها ✅</span>':''}</div>`:''}
     ${input}
     ${fb}
@@ -563,7 +565,7 @@ function finish(){
   h+='<h2 class="sec">مراجعة الأسئلة</h2>';
   for(const r of rows){
     h+=`<div class="card review-item"><div class="st ${r.ok?'ok':'bad'}">${r.ok?'✅':'❌'} سؤال ${ar(r.i+1)} — صفحة ${ar(r.it.page)}</div>
-    <div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير 🔍</div></div>
+    <div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير 🔍</div></div>
     <div class="ans">إجابتك: <b>${esc(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${esc(correctText(r.it.q))}</b></div>
     ${whyBox(r.it.q)}
     </div>`;
@@ -586,7 +588,7 @@ function route(h){
 }
 window.addEventListener('hashchange',()=>{if(!SESS||!$('#timer'))route(location.hash||'#home');});
 const TOPICS_DATA={"lessons": [{"id": 1, "name": "العمليات الحسابية والأعداد الكبيرة", "trainPages": [1, 2, 3, 4, 5], "tests": [{"name": "اختبار الدرس الأول", "pages": [6, 7, 8], "qCount": 19}], "trainQ": 33}, {"id": 2, "name": "قوانين هامة في القدرات", "trainPages": [9, 10, 11, 12, 13, 14, 15, 16], "tests": [{"name": "اختبار الدرس الثاني", "pages": [17, 18, 19, 20], "qCount": 22}], "trainQ": 41}, {"id": 3, "name": "الاحتمالات والإحصاء", "trainPages": [21, 22, 23, 24, 25], "tests": [{"name": "اختبار الدرس الثالث", "pages": [26, 27, 28], "qCount": 15}], "trainQ": 24}, {"id": 4, "name": "أسرع الطرق لحل سؤال القدرات", "trainPages": [29, 30, 31, 32, 33, 34], "tests": [{"name": "اختبار الدرس الرابع", "pages": [35, 36, 37, 38], "qCount": 21}], "trainQ": 31}, {"id": 5, "name": "الدوريات والأنماط", "trainPages": [39, 40, 41, 42, 43, 44], "tests": [{"name": "اختبار الدرس الخامس", "pages": [45, 46, 47, 48, 49], "qCount": 18}], "trainQ": 31}, {"id": 6, "name": "التبسيط والاختصارات والقسمة", "trainPages": [52, 53, 54, 55], "tests": [{"name": "اختبار الدرس السادس", "pages": [56, 57, 58], "qCount": 15}], "trainQ": 23}, {"id": 7, "name": "المعادلات والمربعات الكاملة والفرق بين مربعين", "trainPages": [59, 60, 61, 62, 63], "tests": [{"name": "اختبار الدرس السابع", "pages": [64, 65, 66, 67], "qCount": 24}], "trainQ": 27}, {"id": 8, "name": "المضاعف والقاسم", "trainPages": [68], "tests": [], "trainQ": 4}, {"id": 9, "name": "الأعداد العشرية", "trainPages": [69, 70, 71, 72, 73, 74, 75], "tests": [{"name": "اختبار ١ على الأعداد العشرية", "pages": [76, 77, 78, 79], "qCount": 22}], "trainQ": 40}, {"id": 10, "name": "الكسور", "trainPages": [80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94], "tests": [{"name": "اختبار ١ على الكسور", "pages": [95, 96, 97], "qCount": 17}, {"name": "اختبار ٢ على الكسور", "pages": [98, 99, 100, 101], "qCount": 17}], "trainQ": 78}, {"id": 11, "name": "الجذور", "trainPages": [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112], "tests": [{"name": "اختبار ١ على الجذور", "pages": [113, 114], "qCount": 11}, {"name": "اختبار ٢ على الجذور", "pages": [115, 116, 117], "qCount": 17}], "trainQ": 61}, {"id": 14, "name": "النسبة والنسبة المئوية", "trainPages": [151, 152, 153, 154, 155, 156, 157], "tests": [{"name": "اختبار ١ على النسب المئوية", "pages": [158, 159, 160], "qCount": 19}, {"name": "اختبار ٢ على النسب المئوية", "pages": [161, 162, 163, 164], "qCount": 17}], "trainQ": 35}, {"id": 15, "name": "المكسب والخسارة والسعر الأصلي", "trainPages": [165, 166, 167, 168], "tests": [{"name": "اختبار ١ على المكسب والخسارة", "pages": [169, 170], "qCount": 16}, {"name": "اختبار ٢ على المكسب والخسارة", "pages": [171, 172, 173], "qCount": 13}], "trainQ": 27}, {"id": 16, "name": "التناسب الطردي والعكسي", "trainPages": [174, 175, 176, 177, 178], "tests": [{"name": "اختبار ١ على التناسب", "pages": [179, 180, 181], "qCount": 19}], "trainQ": 31}, {"id": 17, "name": "الوسط الحسابي", "trainPages": [182, 183, 184, 185, 186, 187], "tests": [], "trainQ": 36}, {"id": 18, "name": "الزوايا والمثلثات", "trainPages": [188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234], "tests": [], "trainQ": 92}, {"id": 19, "name": "المثلث", "trainPages": [235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261], "tests": [{"name": "اختبار ١ على المثلث", "pages": [262, 263, 264, 265, 266, 267, 268], "qCount": 13}], "trainQ": 49}, {"id": 20, "name": "المستطيل", "trainPages": [269, 270, 271, 272, 273, 274, 275, 276], "tests": [{"name": "اختبار ١ على المستطيل", "pages": [277, 278, 280, 281, 282], "qCount": 13}], "trainQ": 21}, {"id": 21, "name": "المربع", "trainPages": [283, 284, 285, 286, 287, 288, 289, 290, 291, 294, 295, 296, 297, 298], "tests": [], "trainQ": 31}, {"id": 22, "name": "المعين والمتوازي وشبه المنحرف", "trainPages": [299, 300, 301, 302, 303, 304], "tests": [], "trainQ": 10}, {"id": 23, "name": "المساحات المظللة", "trainPages": [305, 307, 308, 309, 310], "tests": [], "trainQ": 7}, {"id": 24, "name": "الدائرة", "trainPages": [312, 313, 314, 316, 317, 318, 319, 322, 323, 324, 325, 326, 327, 331, 332, 333, 335, 336], "tests": [{"name": "اختبار ١ على الدائرة", "pages": [337, 340, 341, 343], "qCount": 4}], "trainQ": 39}, {"id": 25, "name": "التوازي", "trainPages": [347, 348, 349, 350, 351, 352, 353, 354, 355], "tests": [{"name": "اختبار ١ على التوازي", "pages": [356, 357, 358, 360, 361, 362], "qCount": 8}], "trainQ": 11}, {"id": 26, "name": "الأشكال ثلاثية الأبعاد", "trainPages": [363, 364, 365, 366, 367], "tests": [{"name": "اختبار ١ على ثلاثيات الأبعاد", "pages": [368, 369, 370, 371], "qCount": 16}], "trainQ": 21}], "totals": {"train": 803, "test": 356, "supported": 1159}};
-const OFFLINE_PAGES=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 307, 308, 309, 310, 312, 313, 314, 316, 317, 318, 319, 322, 323, 324, 325, 326, 327, 331, 332, 333, 335, 336, 337, 340, 341, 343, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371];const MANIFEST_VER="5558d309";
+const OFFLINE_PAGES=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 307, 308, 309, 310, 312, 313, 314, 316, 317, 318, 319, 322, 323, 324, 325, 326, 327, 331, 332, 333, 335, 336, 337, 340, 341, 343, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371];const MANIFEST_VER="88346bd1";
 async function downloadOffline(){
   const btn=$('#dlbtn');if(btn)btn.disabled=true;
   const st=$('#dlstat');
