@@ -623,6 +623,7 @@ function finish(){
     rows.push({i,it,a,ok});
   });
   if(SESS.mode==='test')bestScore(SESS.sid,score,n);
+  rows.forEach(r=>{if(!r.ok&&!(r.a!==undefined&&r.a!==null&&r.a!==''&&SESS.checked[r.i]))recordAnswer(r.it.page+'|'+r.it.q.id,false,(r.a===undefined||r.a==='')?null:r.a);});
   store.patch(o=>{delete o.session;});
   const pct=n?score/n:0;
   const msg=pct>=.9?'ممتاز! نتيجة رائعة':pct>=.75?'جيد جدًا، قريب من التمام':pct>=.5?'جيد، راجع أخطاءك وستتحسن':'تحتاج تدريبًا أكثر على هذا الدرس';
