@@ -48,7 +48,11 @@ a{color:inherit;text-decoration:none}a.link{text-decoration:underline}html{scrol
 <a class="act" href="#home"><div class="ic">✎</div><div><b>تدريب</b><span>الدرس ٢٤ · ٥٤ سؤالًا</span></div><i>‹</i></a>
 <a class="act" href="#home"><div class="ic">✓</div><div><b>اختبار</b><span>١٩ سؤالًا بدرجة فورية</span></div><i>‹</i></a>
 <a class="act" href="#home"><div class="ic">✗</div><div><b>أخطائي</b><span>٧ أسئلة للمراجعة</span></div><i>‹</i></a>
-<div class="card"><h2>العمل دون إنترنت</h2><div class="mut">المحتوى محمّل على هذا الجهاز ✓</div><a class="btn s" href="#home">تحديث المحتوى</a></div></div></div>
+<div class="card"><h2>حالة الحساب</h2><div class="mut">متصل ✓ · الاشتراك ساري</div><div class="mut" style="margin-top:6px">التطبيق يعمل بالإنترنت فقط، وأي تغيير في صلاحيتك يسري فورًا.</div><a class="btn s" href="#locked">شاشة انقطاع الاتصال (للمعاينة)</a></div></div></div>
+
+<div class="scr s" id="locked"><div class="top"><div class="brand"><div class="logo">🕯</div><div>القنديل<small>أحمد عادل</small></div></div><span class="tag-demo">معاينة التصميم، غير مفعّلة بعد</span></div>
+<div class="wrap"><div class="card" style="text-align:center;padding:28px 18px"><div style="width:64px;height:64px;border-radius:50%;background:#fff0cc;color:#7a5600;font-size:34px;font-weight:800;display:grid;place-items:center;margin:0 auto">!</div><h1 style="margin-top:8px">انقطع الاتصال</h1><div class="mut" style="margin-top:6px;line-height:1.8">لازم تكون متصل بالإنترنت علشان تكمّل. رجّع الاتصال وهنفتح لك تلقائيًا.</div><a class="btn" href="#home">إعادة المحاولة</a></div>
+<div class="card" style="text-align:center"><h2>حالات أخرى</h2><div class="mut" style="line-height:2">الحساب موقوف: تواصل مع أستاذ أحمد<br>انتهت صلاحية اشتراكك في ١٢ مارس<br>اشتراكك يبدأ في ١ ديسمبر</div></div></div></div>
 
 <div class="scr a" id="users"><div class="top"><div class="brand"><div class="logo">⚙</div><div>لوحة المالك<small>القنديل · أحمد عادل</small></div></div><span class="tag-demo">معاينة التصميم، غير مفعّلة بعد</span></div>
 <div class="wrap"><div class="chips"><span class="chip on">الكل ٥</span><span class="chip">مفعّل ٢</span><span class="chip">منتهي ١</span><span class="chip">قادم ١</span><span class="chip">موقوف ١</span></div>
@@ -80,7 +84,7 @@ const S=[['home','⌂','الرئيسية'],['home','✎','تدريب'],['home','
 const A=[['users','☰','الطلاب'],['bank','❖','البنوك'],['edit','✎','تعديل طالب'],['login','⎋','خروج']];
 function go(){const h=location.hash.slice(1)||'login';document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==h));
 document.body.classList.toggle('adm',['users','edit','bank'].includes(h));
-const n=document.getElementById('nav');n.style.display=h=='login'?'none':'flex';const L=['home'].includes(h)?S:A;
+const n=document.getElementById('nav');n.style.display=(h=='login'||h=='locked')?'none':'flex';const L=['home','locked'].includes(h)?S:A;
 n.innerHTML=L.map((x,i)=>`<a href="#${x[0]}" class="${(h=='home'&&i==0)||(h!='home'&&x[0]==h)?'on':''}"><span>${x[1]}</span>${x[2]}</a>`).join('');scrollTo(0,0)}
 addEventListener('hashchange',go);go();
 </script></body></html>
