@@ -1,5 +1,5 @@
 'use strict';
-const SHELL='qandil-app-shell-v4';
+const SHELL='qandil-app-shell-v5';
 const STATIC=['./','index.html','data.js','../math.js','../scoring.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>Promise.all(STATIC.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!=='qandil-pages-v1'&&k!=='qandil-app-shell-v3').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -24,5 +24,5 @@ self.addEventListener('fetch',e=>{
   const u=new URL(req.url);if(u.origin!==location.origin)return;
   if(u.pathname.endsWith('/data.js')){e.respondWith(netFirst(req,'data.js',5000));return;}
   if(u.pathname.endsWith('/math.js')||u.pathname.endsWith('/scoring.js')){e.respondWith(staleFirst(req));return;}
-  if(req.mode==='navigate'){e.respondWith(netFirst(req,'index.html',5000));}
+  if(req.mode==='navigate'&&(u.pathname.endsWith('/app/')||u.pathname.endsWith('/app/index.html'))){e.respondWith(netFirst(req,'index.html',5000));}
 });
