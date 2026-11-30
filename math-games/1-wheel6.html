@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة تعليمية: عجلة الضرب في ٦ — دوّر وأجب</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Noto Kufi Arabic", Tahoma, Arial, sans-serif; background: #eef4f6; color: #1b3a54; min-height: 100vh; }
+  header { background: #2597B1; color: #fff; padding: 14px 20px; text-align: center; font-size: 20px; font-weight: 700; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; padding: 22px; max-width: 1100px; margin: 0 auto; }
+  .panel { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 20px; }
+  .wheel-panel { text-align: center; position: relative; }
+  .wheel-wrap { position: relative; display: inline-block; }
+  canvas { display: block; cursor: pointer; }
+  .pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+             border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 30px solid #1b3a54; z-index: 2; }
+  .info { max-width: 420px; text-align: right; line-height: 1.9; font-size: 15px; }
+  .info h2 { font-size: 18px; margin-bottom: 8px; color: #2597B1; }
+  .info .meta { background: #e8f4f7; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-weight: 600; }
+  #status { margin-top: 14px; font-size: 16px; font-weight: 700; color: #83AF3F; min-height: 24px; }
+  #result { margin-top: 10px; font-size: 30px; font-weight: 800; color: #1b3a54; min-height: 46px; }
+  #answer { font-size: 24px; color: #2597B1; min-height: 34px; font-weight: 700; }
+  button { font-family: inherit; font-size: 17px; font-weight: 700; border: none; border-radius: 10px; padding: 10px 22px; cursor: pointer; margin: 6px 4px; }
+  #revealBtn { background: #2597B1; color: #fff; display: none; }
+  #againBtn { background: #83AF3F; color: #fff; display: none; }
+  footer { text-align: center; color: #7a93a3; font-size: 13px; padding: 10px; }
+</style>
+</head>
+<body>
+<header>لعبة تعليمية: عجلة الضرب في ٦ — دوّر وأجب</header>
+<main>
+  <div class="panel info">
+    <h2>لعبة تعليمية</h2>
+    <div class="meta">عدد اللاعبين: ٢ - ٤ طلاب &nbsp;|&nbsp; الأدوات: هذا الملف فقط (يعمل على الحاسوب في أي متصفح)</div>
+    <p>طريقة اللعب: انقر في أي مكان لتدور العجلة، ثم انقر مرة أخرى لتتوقف عند مسألة لا يمكن توقعها. أجب عن مسألة الضرب التي يشير إليها السهم بصوت مرتفع: أوجد الناتج أو العدد الناقص.</p>
+    <p style="margin-top:10px">الإجابة الصحيحة تكسبك نقطة، والفائز من يجمع أكثر النقاط.</p>
+  </div>
+  <div class="panel wheel-panel">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="520" height="520"></canvas>
+    </div>
+    <div id="status">انقر العجلة (أو في أي مكان) لتدور، وانقر مرة أخرى لإيقافها</div>
+    <div id="result"></div>
+    <div id="answer"></div>
+    <button id="revealBtn">أظهر الإجابة</button>
+    <button id="againBtn">دوّر من جديد</button>
+  </div>
+</main>
+<footer>مدارس المتقدمة (الخليج) — توظيف التعلم</footer>
+<script>
+const SEGMENTS = ["٦×٥", "٦×٧", "٦×٣", "٦×٠", "٩×٦", "٨×٦", "٤×■=٢٤", "■×٦=٦٠", "٦×■=٣٦", "٦×■=١٨"];
+const ANSWERS = {"٦×٥": "٣٠  (٦×٥=٣٠)", "٦×٧": "٤٢  (٦×٧=٤٢)", "٦×٣": "١٨  (٦×٣=١٨)", "٦×٠": "٠  (٦×٠=٠)", "٩×٦": "٥٤  (٩×٦=٥٤)", "٨×٦": "٤٨  (٨×٦=٤٨)", "٤×■=٢٤": "٦  (٤×٦=٢٤)", "■×٦=٦٠": "١٠  (١٠×٦=٦٠)", "٦×■=٣٦": "٦  (٦×٦=٣٦)", "٦×■=١٨": "٣  (٦×٣=١٨)"};
+const HUB = "٦×";
+const COLORS = ["#2597B1", "#83AF3F"];
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const statusEl = document.getElementById("status");
+const resultEl = document.getElementById("result");
+const answerEl = document.getElementById("answer");
+const revealBtn = document.getElementById("revealBtn");
+const againBtn = document.getElementById("againBtn");
+const N = SEGMENTS.length, STEP = 360 / N, R = 250, CX = 260, CY = 260;
+
+let angle = 0;            // current wheel rotation in degrees (clockwise)
+let state = "idle";       // idle | spinning | stopped
+let rafId = null, lastTs = null;
+let selectedIndex = -1;
+
+function drawWheel() {
+  ctx.clearRect(0, 0, 520, 520);
+  ctx.save();
+  ctx.translate(CX, CY);
+  ctx.rotate(angle * Math.PI / 180);
+  for (let i = 0; i < N; i++) {
+    const a0 = (-90 - STEP/2 + i * STEP) * Math.PI / 180;
+    const a1 = a0 + STEP * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[i % 2];
+    ctx.fill();
+    if (i === selectedIndex) { ctx.lineWidth = 8; ctx.strokeStyle = "#FFC107"; ctx.stroke(); }
+    else { ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke(); }
+    // label along radius
+    const mid = a0 + (a1 - a0) / 2;
+    ctx.save();
+    ctx.rotate(mid);
+    ctx.translate(R * 0.62, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 26px 'Segoe UI', Tahoma, Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(SEGMENTS[i], 0, 0);
+    ctx.restore();
+  }
+  // hub
+  ctx.beginPath(); ctx.arc(0, 0, 52, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#1b3a54"; ctx.stroke();
+  ctx.fillStyle = "#1b3a54"; ctx.font = "bold 30px 'Segoe UI', Tahoma, Arial";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(HUB, 0, 0);
+  ctx.restore();
+}
+
+function spin(ts) {
+  if (state !== "spinning") return;
+  if (lastTs === null) lastTs = ts;
+  const dt = (ts - lastTs) / 1000; lastTs = ts;
+  angle = (angle + dt * 360) % 360;   // one full turn per second, like the lesson wheel
+  drawWheel();
+  window.__game.angle = angle;
+  rafId = requestAnimationFrame(spin);
+}
+
+function indexAtPointer() {
+  const l = ((-90 - angle) % 360 + 360) % 360;
+  return Math.floor(((l + 90 + STEP / 2) % 360) / STEP) % N;
+}
+
+function startSpin() {
+  state = "spinning"; lastTs = null;
+  selectedIndex = -1;
+  resultEl.textContent = ""; answerEl.textContent = "";
+  revealBtn.style.display = "none"; againBtn.style.display = "none";
+  statusEl.textContent = "العجلة تدور... انقر مرة أخرى لإيقافها";
+  window.__game.state = state; window.__game.selected = null; window.__game.selectedIndex = -1;
+  rafId = requestAnimationFrame(spin);
+}
+
+function stopSpin() {
+  state = "stopped";
+  cancelAnimationFrame(rafId);
+  selectedIndex = indexAtPointer();
+  drawWheel();
+  const q = SEGMENTS[selectedIndex];
+  statusEl.textContent = "توقفت العجلة! أجب بصوت مرتفع عن الجملة التي يشير إليها السهم:";
+  resultEl.textContent = q;
+  revealBtn.style.display = "inline-block";
+  againBtn.style.display = "inline-block";
+  window.__game.state = state;
+  window.__game.angle = angle;
+  window.__game.selected = q;
+  window.__game.selectedIndex = selectedIndex;
+}
+
+window.__game = { state: state, angle: angle, selected: null, selectedIndex: -1 };
+
+document.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") return;
+  if (state === "idle" || state === "stopped") {
+    if (state === "stopped" && selectedIndex >= 0 && answerEl.textContent === "") return; // let them reveal first
+    startSpin();
+  } else if (state === "spinning") {
+    stopSpin();
+  }
+});
+
+revealBtn.addEventListener("click", () => {
+  answerEl.textContent = "الإجابة: " + ANSWERS[SEGMENTS[selectedIndex]];
+  window.__game.answerShown = ANSWERS[SEGMENTS[selectedIndex]];
+});
+againBtn.addEventListener("click", startSpin);
+
+drawWheel();
+</script>
+</body>
+</html>
