@@ -82,7 +82,7 @@ function landing(){
  $("#app").innerHTML=`<div class="hero"><div class="logo">✦ منصة القنديل التعليمية ✦</div>
  <img class="ph" src="${PHOTO}" alt="${NAME}"><h1>${NAME}</h1><div class="ttl">${TITLE}</div>
  <div class="stats"><div class="st"><b>${nS}</b><span>طالب مسجل</span></div><div class="st"><b>1444</b><span>سؤال بحل</span></div><div class="st"><b>120</b><span>اختبار تجريبي</span></div></div></div>
- <div class="cta"><a class="btn b1" href="#/join">تسجيل طالب جديد</a><a class="btn b2" href="${QUANT}">تطبيق القنديل للكمي (الأسئلة والاختبارات)</a><a class="btn b3" href="${wa(PHONE)}">تواصل واتساب</a><a class="btn b2" href="#/admin">دخول المعلم</a></div>
+ <div class="cta"><a class="btn b1" href="#/join">تسجيل طالب جديد</a><a class="btn b2" href="${QUANT}">تطبيق القنديل للكمي (الأسئلة والاختبارات)</a><a class="btn b3" href="${wa(PHONE)}">تواصل واتساب</a></div>
  <div class="about">رياضيات لكل الصفوف، والقدرات الكمي والتحصيلي: شرح وحصص ومحتوى واختبارات، ومتابعة حضور وتقييم وتقارير شهرية.</div>`;
 }
 function join(){
@@ -96,7 +96,7 @@ function admin(){
  const pend=D.pending.length;
  $("#app").innerHTML=`<div class="top"><h2>لوحة التحكم</h2><button onclick="location.hash='#/'">الصفحة الرئيسية</button></div>
  <div class="wrap">${pend?`<div class="note">فيه ${pend} طلب تسجيل جديد. افتح «الطلاب المسجلون» للقبول.</div>`:""}
- <div class="grid">${TILES.map(t=>`<a class="tile" href="#/admin/${t[0]}"><i>${t[1]}</i>${t[2]}</a>`).join("")}
+ <div class="grid">${TILES.map(t=>`<a class="tile" href="#/tq-7k2x9m/${t[0]}"><i>${t[1]}</i>${t[2]}</a>`).join("")}
  <a class="tile" href="${QUANT}secure/" style="background:#0b1d3a;color:#e8c36a"><i>🧮</i>إدارة تطبيق الكمي<small>الأسئلة والطلاب</small></a></div>
  <div class="card" style="margin-top:16px"><b>نسخة احتياطية</b><div class="bar"><button class="btn sm bg" onclick="exp()">تنزيل البيانات</button><label class="btn sm bs" style="margin:0">استرجاع<input type="file" accept=".json" class="hide" onchange="imp(this)"></label></div></div></div>`;
 }
@@ -104,7 +104,7 @@ window.exp=()=>{const a=document.createElement("a");a.href="data:application/jso
 window.imp=i=>{const f=i.files[0];if(!f)return;f.text().then(t=>{try{Object.assign(D,JSON.parse(t));save();go()}catch(e){alert("الملف غير صالح")}})};
 
 const SEC={};
-function page(title,body){$("#app").innerHTML=`<div class="top"><button onclick="location.hash='#/admin'">رجوع</button><h2>${title}</h2></div><div class="wrap">${body}</div>`}
+function page(title,body){$("#app").innerHTML=`<div class="top"><button onclick="location.hash='#/tq-7k2x9m'">رجوع</button><h2>${title}</h2></div><div class="wrap">${body}</div>`}
 
 SEC.students=()=>{
  const pend=D.pending.map(p=>[esc(p.name),esc(p.phone),gname(p.group),`<button class="btn sm bs" onclick="acc(${p.id})">قبول</button> ${del("pending",p.id)}`]);
@@ -202,7 +202,7 @@ window.rM=()=>{const t=fv("t");if(!t)return alert("اكتب الرسالة");con
 function go(){
  const h=location.hash.replace(/^#\/?/,"");window.scrollTo(0,0);
  if(h==="join")return join();
- if(h.startsWith("admin")){const k=h.split("/")[1];return SEC[k]?SEC[k]():admin()}
+ if(h.startsWith("tq-7k2x9m")){const k=h.split("/")[1];return SEC[k]?SEC[k]():admin()}
  landing();
 }
 window.addEventListener("hashchange",go);go();
