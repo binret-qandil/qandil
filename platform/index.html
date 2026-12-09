@@ -105,7 +105,7 @@ function landing(){
  <div class="lh" id="lh"><img class="ph" src="${PHOTO}" alt="${NAME}"><h1>${NAME}</h1><div class="ttl">${TITLE}</div>
  <p>رياضيات لكل الصفوف، والقدرات الكمي والتحصيلي: شرح وحصص ومحتوى واختبارات، ومتابعة حضور وتقييم وتقارير شهرية.</p>
  <div class="lc"><a class="btn bb" href="#/join">تسجيل طالب جديد</a><a class="btn b3" href="${wa(PHONE)}">تواصل عبر واتساب</a></div>
- <div class="lc" style="margin-top:0"><a class="btn b2" style="border-color:#0a7fd1;color:#0a7fd1" href="${QUANT}">تطبيق القنديل للكمي</a></div></div>
+ <div class="lc" style="margin-top:0"><a class="btn b2" style="border-color:#0a7fd1;color:#0a7fd1" href="${QUANT}">تطبيق القنديل للكمي</a></div><div class="lc" style="margin-top:0"><a href="#/login" style="color:#0a7fd1;font-weight:700;font-size:15px">عندك حساب؟ دخول الطالب</a></div></div>
  <div class="ft" id="ab"><div><b>عن الأستاذ</b>${NAME}، ${TITLE}. تدريب منظم وخطوة بخطوة لكل الصفوف وللقدرات.</div></div>
  <div class="ft" id="fe"><div><b>أسئلة بحل خطوة بخطوة</b>من مذكرة القنديل، مع مراجعة أخطائك.</div><div><b>اختبارات تجريبية بوقت</b>120 نموذج، وتحصل على نتيجتك فورا.</div><div><b>متابعة مستمرة</b>حضور وتقييم وتقرير شهري لكل طالب.</div></div>
  <div class="lf">منصة القنديل التعليمية</div></div>`;
@@ -116,7 +116,7 @@ function join(){
  <label>الاسم</label><input id="n"><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel"><label>الصف</label><select id="g">${gopts()}</select>
  <div class="bar"><button class="btn b1" onclick="doJoin()">إرسال طلب التسجيل</button><a class="btn b2" href="#/">رجوع</a></div></div></div>`;
 }
-window.doJoin=()=>{const n=fv("n"),p=fv("p");if(!n||!p)return alert("اكتب الاسم والجوال");D.pending.push({id:uid(),name:n,phone:p,group:$("#g").value,date:today()});save();alert("تم إرسال طلبك، هيتواصل معاك المعلم");location.hash="#/"};
+window.doJoin=()=>{const n=fv("n"),p=fv("p");if(!n||!p)return alert("اكتب الاسم والجوال");D.pending.push({id:uid(),name:n,phone:p,group:$("#g").value,date:today()});save();localStorage.setItem("qandil_me",JSON.stringify({name:n,phone:p,group:$("#g").value}));location.hash="#/me"};
 
 function admin(){
  const pend=D.pending.length;
@@ -225,9 +225,31 @@ SEC.msgs=()=>{
 window.rM=()=>{const t=fv("t");if(!t)return alert("اكتب الرسالة");const g=fv("g");D.msgs.push({id:uid(),text:t,group:g,date:today()});save();const st=D.students.filter(s=>!g||s.group==g);
  $("#sl").innerHTML=tbl(["الطالب",""],st.map(s=>[esc(s.name),`<a class="btn sm b3" target="_blank" href="${wa(s.phone,t)}">إرسال</a>`]))};
 
+const ME=()=>{try{return JSON.parse(localStorage.getItem("qandil_me")||"null")}catch(e){return null}};
+const pn=p=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("966"))p="0"+p.slice(3);return p};
+function login(){
+ $("#app").innerHTML=`<div class="wrap"><div class="card"><h2>دخول الطالب</h2><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel">
+ <div class="bar"><button class="btn b1" onclick="doLogin()">دخول</button><a class="btn b2" href="#/">رجوع</a></div></div></div>`;
+}
+window.doLogin=()=>{const p=fv("p");if(!p)return alert("اكتب رقم الجوال");const s=D.students.concat(D.pending).find(x=>pn(x.phone)==pn(p));if(!s)return alert("الرقم ده مش مسجل. سجل الأول من «تسجيل طالب جديد»");localStorage.setItem("qandil_me",JSON.stringify({name:s.name,phone:s.phone,group:s.group}));location.hash="#/me"};
+window.outS=()=>{localStorage.removeItem("qandil_me");location.hash="#/"};
+function me(){
+ const m=ME();if(!m){location.hash="#/login";return}
+ const ex=D.exams.filter(e=>!e.group||e.group==m.group),co=D.content.filter(c=>!c.group||c.group==m.group),ls=D.lessons.filter(l=>!l.group||l.group==m.group).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ $("#app").innerHTML=`<div class="top"><h2>أهلا ${esc(m.name)}</h2><button onclick="outS()">خروج</button></div><div class="wrap">
+ <div class="card"><b>الأسئلة والاختبارات</b> <span class="tag">${gname(m.group)}</span>
+ ${ex.length?tbl(["الاختبار","الدرجة",""],ex.map(e=>[esc(e.title),esc(e.max||"-"),e.file?`<a class="btn sm bg" href="${e.file}" download="${esc(e.title)}.pdf">فتح</a>`:(e.url?`<a class="btn sm bg" href="${esc(e.url)}">فتح</a>`:"-")])):`<div class="empty">مفيش أسئلة متاحة دلوقتي. هتظهر هنا أول ما الأستاذ يضيفها.</div>`}</div>
+ <div class="card"><b>الفيديوهات والمحتوى</b>
+ ${co.length?tbl(["العنوان","النوع",""],co.map(c=>[esc(c.title),`<span class="tag">${esc(c.kind)}</span>`,`<a class="btn sm bg" href="${esc(c.url)}">فتح</a>`])):`<div class="empty">لسه مفيش فيديوهات.</div>`}</div>
+ <div class="card"><b>روابط الشرح والحصص</b>
+ ${ls.length?tbl(["الحصة","الموعد",""],ls.map(l=>[esc(l.title),esc(l.date+" "+(l.time||"")),`<a class="btn sm bg" href="${esc(l.url)}">دخول</a>`])):`<div class="empty">لسه مفيش روابط.</div>`}</div>
+ <div class="card"><b>حل الأسئلة أونلاين</b><div class="bar"><a class="btn b1" href="${QUANT}">تطبيق القنديل للكمي</a></div></div></div>`;
+}
 function go(){
  const h=location.hash.replace(/^#\/?/,"");window.scrollTo(0,0);
  if(h==="join")return join();
+ if(h==="login")return login();
+ if(h==="me")return me();
  if(h.startsWith("tq-7k2x9m")){const k=h.split("/")[1];return SEC[k]?SEC[k]():admin()}
  landing();
 }
