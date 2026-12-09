@@ -92,7 +92,7 @@ const PBP=new Promise(r=>window.__pbres=r);
 const pn=p=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("966"))p="0"+p.slice(3);return p};
 const mail=p=>"s"+pn(p)+"@plat.qandil.invalid";
 async function pushOwner(){if(!OWNER_IN)return;try{const a=await PBP;await a.setDoc(a.doc(a.db,"plat_owner","state"),{json:JSON.stringify(D)});
- const pub={groups:D.groups,exams:D.exams.map(e=>({id:e.id,title:e.title,group:e.group,max:e.max,url:e.url})),content:D.content,lessons:D.lessons};
+ const pub={groups:D.groups,exams:D.exams.map(e=>({id:e.id,title:e.title,group:e.group,max:e.max,url:e.url})),content:D.content,lessons:D.lessons,msgs:(D.msgs||[]).map(m=>({id:m.id,text:m.text,group:m.group,date:m.date}))};
  await a.setDoc(a.doc(a.db,"plat_pub","public"),{json:JSON.stringify(pub)})}catch(e){alert("تعذر الحفظ، تأكد من الاتصال")}}
 const save=()=>{clearTimeout(_st);_st=setTimeout(pushOwner,500)};
 async function loadOwner(){const a=await PBP;try{const s=await a.getDoc(a.doc(a.db,"plat_owner","state"));if(s.exists())Object.assign(D,JSON.parse(s.data().json));else{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){Object.assign(D,o);save()}}}catch(e){}
@@ -255,15 +255,17 @@ window.doLogin=async()=>{const p=fv("p"),w=$("#w").value;if(!p||!w)return alert(
 window.outS=async()=>{const a=await PBP;await a.signOut();OWNER_IN=false;location.hash="#/";go()};
 async function me(){
  const a=await PBP;const u=a.auth.currentUser;if(!u){location.hash="#/login";return}
- loading();let m=null,pub={groups:[],exams:[],content:[],lessons:[]};
+ loading();let m=null,pub={groups:[],exams:[],content:[],lessons:[],msgs:[]};
  try{const r=await a.getDoc(a.doc(a.db,"plat_reg",u.uid));if(r.exists())m=r.data()}catch(e){}
  if(!m){$("#app").innerHTML='<div class="wrap"><div class="card"><b>الحساب ده مش حساب طالب.</b><div class="bar"><button class="btn b2" onclick="outS()">خروج</button></div></div></div>';return}
  try{const r=await a.getDoc(a.doc(a.db,"plat_pub","public"));if(r.exists())pub=Object.assign(pub,JSON.parse(r.data().json))}catch(e){}
  const gn=(pub.groups.find(g=>g.id==m.group)||{}).name||"";
  const mine=x=>!x.group||x.group==m.group;
  const ex=pub.exams.filter(mine),co=pub.content.filter(mine),ls=pub.lessons.filter(mine).sort((x,y)=>((y.date||"")+(y.time||"")).localeCompare((x.date||"")+(x.time||"")));
+ const ms=(pub.msgs||[]).filter(mine).sort((x,y)=>String(y.date||"").localeCompare(String(x.date||""))).slice(0,5);
  const open=u=>u?`<a class="btn sm bg" href="${esc(u)}">فتح</a>`:"-";
  $("#app").innerHTML=`<div class="top"><h2>أهلا ${esc(m.name)}</h2><button onclick="outS()">خروج</button></div><div class="wrap">
+ ${ms.length?`<div class="card"><b>إعلانات من الأستاذ</b>${ms.map(x=>`<div class="note">${esc(x.text)}<br><small>${esc(x.date||"")}</small></div>`).join("")}</div>`:""}
  <div class="card"><b>الأسئلة والاختبارات</b>
  ${ex.length?tbl(["الاختبار","الدرجة",""],ex.map(e=>[esc(e.title),esc(e.max||"-"),open(e.url)])):`<div class="empty">مفيش أسئلة متاحة دلوقتي. هتظهر هنا أول ما الأستاذ يضيفها.</div>`}</div>
  <div class="card"><b>الفيديوهات والمحتوى</b>
