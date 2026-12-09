@@ -92,12 +92,14 @@ const PBP=new Promise(r=>window.__pbres=r);
 const pn=p=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("966"))p="0"+p.slice(3);return p};
 const mail=p=>"s"+pn(p)+"@plat.qandil.invalid";
 async function pushOwner(){if(!OWNER_IN)return;try{const a=await PBP;await a.setDoc(a.doc(a.db,"plat_owner","state"),{json:JSON.stringify(D)});
- const pub={groups:D.groups,exams:D.exams.map(e=>({id:e.id,title:e.title,group:e.group,max:e.max,url:e.url})),content:D.content,lessons:D.lessons,msgs:(D.msgs||[]).map(m=>({id:m.id,text:m.text,group:m.group,date:m.date}))};
- await a.setDoc(a.doc(a.db,"plat_pub","public"),{json:JSON.stringify(pub)})}catch(e){alert("تعذر الحفظ، تأكد من الاتصال")}}
+ for(const g of D.groups){const gm=x=>!x.group||x.group==g.id;
+  const pub={groupName:g.name,exams:D.exams.filter(gm).map(e=>({id:e.id,title:e.title,group:e.group,max:e.max,url:e.url})),content:D.content.filter(gm),lessons:D.lessons.filter(gm),msgs:(D.msgs||[]).filter(gm).map(m=>({id:m.id,text:m.text,group:m.group,date:m.date}))};
+  const js=JSON.stringify(pub);window.__pc=window.__pc||{};if(window.__pc[g.id]===js)continue;
+  await a.setDoc(a.doc(a.db,"plat_pub","g_"+g.id),{json:js});window.__pc[g.id]=js}}catch(e){alert("تعذر الحفظ، تأكد من الاتصال")}}
 const save=()=>{clearTimeout(_st);_st=setTimeout(pushOwner,500)};
 async function loadOwner(){const a=await PBP;try{const s=await a.getDoc(a.doc(a.db,"plat_owner","state"));if(s.exists())Object.assign(D,JSON.parse(s.data().json));else{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){Object.assign(D,o);save()}}}catch(e){}
- await loadRegs()}
-async function loadRegs(){const a=await PBP;try{const q=await a.getDocs(a.collection(a.db,"plat_reg"));const have=new Set(D.students.map(s=>s.uid));D.rej=D.rej||[];D.pending=q.docs.map(d=>d.data()).filter(r=>!have.has(r.uid)&&!D.rej.includes(r.uid)).map(r=>({id:uid(),uid:r.uid,name:r.name,phone:r.phone,group:r.group,date:r.date}))}catch(e){}}
+ await loadRegs();save()}
+async function loadRegs(){const a=await PBP;try{const q=await a.getDocs(a.collection(a.db,"plat_reg"));const have=new Set(D.students.map(s=>s.uid));D.rej=D.rej||[];for(const d of q.docs){const r=d.data();if(have.has(r.uid)&&r.ok!==true)a.setDoc(a.doc(a.db,"plat_reg",r.uid),{ok:true},{merge:true}).catch(()=>{})}D.pending=q.docs.map(d=>d.data()).filter(r=>!have.has(r.uid)&&!D.rej.includes(r.uid)).map(r=>({id:uid(),uid:r.uid,name:r.name,phone:r.phone,group:r.group,date:r.date}))}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
@@ -109,7 +111,7 @@ const gopts=(sel)=>D.groups.map(g=>`<option value="${g.id}" ${g.id==sel?"selecte
 const sopts=()=>D.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("");
 const tbl=(h,rows)=>rows.length?`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`:`<div class="empty">لا يوجد بيانات بعد</div>`;
 const del=(k,id)=>`<button class="btn sm bd" onclick="rm('${k}',${id})">حذف</button>`;
-window.rm=(k,id)=>{if(!confirm("متأكد من الحذف؟"))return;D[k]=D[k].filter(x=>x.id!=id);save();go()};
+window.rm=(k,id)=>{if(!confirm("متأكد من الحذف؟"))return;if(k=="students"){const s=D.students.find(x=>x.id==id);if(s&&s.uid)PBP.then(a=>a.setDoc(a.doc(a.db,"plat_reg",s.uid),{ok:false},{merge:true})).catch(()=>{})}D[k]=D[k].filter(x=>x.id!=id);save();go()};
 const fv=id=>$("#"+id).value.trim();
 
 const TILES=[
@@ -163,7 +165,7 @@ SEC.students=()=>{
 window.fS=()=>{const q=($("#q")||{value:""}).value;const r=D.students.filter(s=>s.name.includes(q)).map(s=>[esc(s.name),esc(s.phone),gname(s.group),`<a class="btn sm b3" href="${wa(s.phone)}">واتساب</a> ${del("students",s.id)}`]);$("#sl").innerHTML=tbl(["الاسم","الجوال","المجموعة",""],r)};
 window.addS=()=>{const n=fv("n");if(!n)return alert("اكتب الاسم");D.students.push({id:uid(),name:n,phone:fv("p"),group:$("#g").value,date:today()});save();go()};
 window.rej=id=>{const p=D.pending.find(x=>x.id==id);if(!p)return;D.rej=D.rej||[];D.rej.push(p.uid);D.pending=D.pending.filter(x=>x.id!=id);save();go()};
-window.acc=id=>{const p=D.pending.find(x=>x.id==id);D.students.push({id:uid(),uid:p.uid,name:p.name,phone:p.phone,group:p.group,date:today()});D.pending=D.pending.filter(x=>x.id!=id);save();go()};
+window.acc=id=>{const p=D.pending.find(x=>x.id==id);PBP.then(a=>a.setDoc(a.doc(a.db,"plat_reg",p.uid),{ok:true},{merge:true})).catch(()=>alert("تعذر القبول، حاول تاني"));D.students.push({id:uid(),uid:p.uid,name:p.name,phone:p.phone,group:p.group,date:today()});D.pending=D.pending.filter(x=>x.id!=id);save();go()};
 
 SEC.groups=()=>{page("إدارة التصنيفات",`<div class="card"><label>اسم تصنيف جديد (صف أو مجموعة)</label><input id="n"><div class="bar"><button class="btn bs" onclick="addG()">إضافة</button></div>
  ${tbl(["التصنيف","عدد الطلاب",""],D.groups.map(g=>[esc(g.name),D.students.filter(s=>s.group==g.id).length,del("groups",g.id)]))}</div>`)};
@@ -258,7 +260,8 @@ async function me(){
  loading();let m=null,pub={groups:[],exams:[],content:[],lessons:[],msgs:[]};
  try{const r=await a.getDoc(a.doc(a.db,"plat_reg",u.uid));if(r.exists())m=r.data()}catch(e){}
  if(!m){$("#app").innerHTML='<div class="wrap"><div class="card"><b>الحساب ده مش حساب طالب.</b><div class="bar"><button class="btn b2" onclick="outS()">خروج</button></div></div></div>';return}
- try{const r=await a.getDoc(a.doc(a.db,"plat_pub","public"));if(r.exists())pub=Object.assign(pub,JSON.parse(r.data().json))}catch(e){}
+ if(m.ok!==true){$("#app").innerHTML=`<div class="top"><h2>أهلا ${esc(m.name)}</h2><button onclick="outS()">خروج</button></div><div class="wrap"><div class="card"><b>طلبك قيد المراجعة</b><div class="empty">هتشوف الأسئلة والفيديوهات أول ما الأستاذ يقبل تسجيلك. ادخل تاني بعد شوية.</div></div></div>`;return}
+ try{const r=await a.getDoc(a.doc(a.db,"plat_pub","g_"+m.group));if(r.exists())pub=Object.assign(pub,JSON.parse(r.data().json))}catch(e){}
  const gn=(pub.groups.find(g=>g.id==m.group)||{}).name||"";
  const mine=x=>!x.group||x.group==m.group;
  const ex=pub.exams.filter(mine),co=pub.content.filter(mine),ls=pub.lessons.filter(mine).sort((x,y)=>((y.date||"")+(y.time||"")).localeCompare((x.date||"")+(x.time||"")));
