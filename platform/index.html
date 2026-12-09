@@ -77,8 +77,19 @@ const PHOTO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUE
 const PHONE="966575978083", NAME="أ/ أحمد عادل", TITLE="معلم الرياضيات والقدرات الكمي والتحصيلي";
 const QUANT="/qandil/app/start/";
 const KEY="qandil_platform_v1";
-const D=JSON.parse(localStorage.getItem(KEY)||"null")||{students:[],groups:["الصف الأول الابتدائي","الصف الثاني الابتدائي","الصف الثالث الابتدائي","الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي","الصف الأول المتوسط","الصف الثاني المتوسط","الصف الثالث المتوسط","الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","قدرات كمي"].map((n,i)=>({id:i+1,name:n})),att:[],exams:[],content:[],sends:[],paper:[],lessons:[],codes:[],results:[],msgs:[],pending:[]};
-window.D=D;const save=()=>localStorage.setItem(KEY,JSON.stringify(D));
+const D={students:[],groups:["الصف الأول الابتدائي","الصف الثاني الابتدائي","الصف الثالث الابتدائي","الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي","الصف الأول المتوسط","الصف الثاني المتوسط","الصف الثالث المتوسط","الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","قدرات كمي"].map((n,i)=>({id:i+1,name:n})),att:[],exams:[],content:[],sends:[],paper:[],lessons:[],codes:[],results:[],msgs:[],pending:[]};
+window.D=D;
+const OWNER="VQZ2BjO2DRgEiSS5mFIZIcnTGUo2";let OWNER_IN=false,READY=false,_st;
+const PBP=new Promise(r=>window.__pbres=r);
+const pn=p=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("966"))p="0"+p.slice(3);return p};
+const mail=p=>"s"+pn(p)+"@plat.qandil.invalid";
+async function pushOwner(){if(!OWNER_IN)return;try{const a=await PBP;await a.setDoc(a.doc(a.db,"plat_owner","state"),{json:JSON.stringify(D)});
+ const pub={groups:D.groups,exams:D.exams.map(e=>({id:e.id,title:e.title,group:e.group,max:e.max,url:e.url})),content:D.content,lessons:D.lessons};
+ await a.setDoc(a.doc(a.db,"plat_pub","public"),{json:JSON.stringify(pub)})}catch(e){alert("تعذر الحفظ، تأكد من الاتصال")}}
+const save=()=>{clearTimeout(_st);_st=setTimeout(pushOwner,500)};
+async function loadOwner(){const a=await PBP;try{const s=await a.getDoc(a.doc(a.db,"plat_owner","state"));if(s.exists())Object.assign(D,JSON.parse(s.data().json));else{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){Object.assign(D,o);save()}}}catch(e){}
+ await loadRegs()}
+async function loadRegs(){const a=await PBP;try{const q=await a.getDocs(a.collection(a.db,"plat_reg"));const have=new Set(D.students.map(s=>s.uid));D.rej=D.rej||[];D.pending=q.docs.map(d=>d.data()).filter(r=>!have.has(r.uid)&&!D.rej.includes(r.uid)).map(r=>({id:uid(),uid:r.uid,name:r.name,phone:r.phone,group:r.group,date:r.date}))}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
@@ -113,14 +124,16 @@ function landing(){
 window.sc=id=>{const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
 function join(){
  $("#app").innerHTML=`<div class="wrap"><div class="card"><h2>تسجيل طالب جديد</h2>
- <label>الاسم</label><input id="n"><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel"><label>الصف</label><select id="g">${gopts()}</select>
+ <label>الاسم</label><input id="n"><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel"><label>كلمة سر (6 حروف أو أرقام على الأقل)</label><input id="w" type="password"><label>الصف</label><select id="g">${gopts()}</select>
  <div class="bar"><button class="btn b1" onclick="doJoin()">إرسال طلب التسجيل</button><a class="btn b2" href="#/">رجوع</a></div></div></div>`;
 }
-window.doJoin=()=>{const n=fv("n"),p=fv("p");if(!n||!p)return alert("اكتب الاسم والجوال");D.pending.push({id:uid(),name:n,phone:p,group:$("#g").value,date:today()});save();localStorage.setItem("qandil_me",JSON.stringify({name:n,phone:p,group:$("#g").value}));location.hash="#/me"};
+window.doJoin=async()=>{const n=fv("n"),p=fv("p"),w=$("#w").value;if(!n||!p)return alert("اكتب الاسم والجوال");if(w.length<6)return alert("كلمة السر لازم 6 على الأقل");
+ try{const a=await PBP;const c=await a.signUp(mail(p),w);const u=c.user.uid;await a.setDoc(a.doc(a.db,"plat_reg",u),{uid:u,name:n,phone:p,group:$("#g").value,date:today()});location.hash="#/me";go()}
+ catch(e){alert(String(e.code||"").includes("email-already")?"الرقم ده مسجل قبل كده، ادخل من «دخول الطالب»":"تعذر التسجيل، حاول تاني")}};
 
 function admin(){
  const pend=D.pending.length;
- $("#app").innerHTML=`<div class="top"><h2>لوحة التحكم</h2><button onclick="location.hash='#/'">الصفحة الرئيسية</button></div>
+ $("#app").innerHTML=`<div class="top"><h2>لوحة التحكم</h2><button onclick="tout()">خروج</button></div>
  <div class="wrap">${pend?`<div class="note">فيه ${pend} طلب تسجيل جديد. افتح «الطلاب المسجلون» للقبول.</div>`:""}
  <div class="grid">${TILES.map(t=>`<a class="tile" href="#/tq-7k2x9m/${t[0]}"><i>${t[1]}</i>${t[2]}</a>`).join("")}
  <a class="tile" href="${QUANT}secure/" style="background:#0b1d3a;color:#e8c36a"><i>🧮</i>إدارة تطبيق الكمي<small>الأسئلة والطلاب</small></a></div>
@@ -133,7 +146,7 @@ const SEC={};
 function page(title,body){$("#app").innerHTML=`<div class="top"><button onclick="location.hash='#/tq-7k2x9m'">رجوع</button><h2>${title}</h2></div><div class="wrap">${body}</div>`}
 
 SEC.students=()=>{
- const pend=D.pending.map(p=>[esc(p.name),esc(p.phone),gname(p.group),`<button class="btn sm bs" onclick="acc(${p.id})">قبول</button> ${del("pending",p.id)}`]);
+ const pend=D.pending.map(p=>[esc(p.name),esc(p.phone),gname(p.group),`<button class="btn sm bs" onclick="acc(${p.id})">قبول</button> <button class="btn sm bd" onclick="rej(${p.id})">رفض</button>`]);
  page("الطلاب المسجلون",`${D.pending.length?`<div class="card"><b>طلبات تسجيل</b>${tbl(["الاسم","الجوال","المجموعة",""],pend)}</div>`:""}
  <div class="card"><b>إضافة طالب</b><div class="row"><div><label>الاسم</label><input id="n"></div><div><label>الجوال</label><input id="p" type="tel"></div><div><label>المجموعة</label><select id="g">${gopts()}</select></div></div>
  <div class="bar"><button class="btn bs" onclick="addS()">إضافة</button></div></div>
@@ -141,7 +154,8 @@ SEC.students=()=>{
 };
 window.fS=()=>{const q=($("#q")||{value:""}).value;const r=D.students.filter(s=>s.name.includes(q)).map(s=>[esc(s.name),esc(s.phone),gname(s.group),`<a class="btn sm b3" href="${wa(s.phone)}">واتساب</a> ${del("students",s.id)}`]);$("#sl").innerHTML=tbl(["الاسم","الجوال","المجموعة",""],r)};
 window.addS=()=>{const n=fv("n");if(!n)return alert("اكتب الاسم");D.students.push({id:uid(),name:n,phone:fv("p"),group:$("#g").value,date:today()});save();go()};
-window.acc=id=>{const p=D.pending.find(x=>x.id==id);D.students.push({id:uid(),name:p.name,phone:p.phone,group:p.group,date:today()});D.pending=D.pending.filter(x=>x.id!=id);save();go()};
+window.rej=id=>{const p=D.pending.find(x=>x.id==id);if(!p)return;D.rej=D.rej||[];D.rej.push(p.uid);D.pending=D.pending.filter(x=>x.id!=id);save();go()};
+window.acc=id=>{const p=D.pending.find(x=>x.id==id);D.students.push({id:uid(),uid:p.uid,name:p.name,phone:p.phone,group:p.group,date:today()});D.pending=D.pending.filter(x=>x.id!=id);save();go()};
 
 SEC.groups=()=>{page("إدارة التصنيفات",`<div class="card"><label>اسم تصنيف جديد (صف أو مجموعة)</label><input id="n"><div class="bar"><button class="btn bs" onclick="addG()">إضافة</button></div>
  ${tbl(["التصنيف","عدد الطلاب",""],D.groups.map(g=>[esc(g.name),D.students.filter(s=>s.group==g.id).length,del("groups",g.id)]))}</div>`)};
@@ -167,11 +181,10 @@ window.addR=()=>{const sid=$("#s").value,sc=parseFloat(fv("sc")),mx=parseFloat(f
 
 SEC.exams=()=>{
  page("إضافة امتحانات",`<div class="card"><div class="row"><div><label>عنوان الامتحان</label><input id="t"></div><div><label>المجموعة</label><select id="g">${gopts()}</select></div><div><label>الدرجة النهائية</label><input id="m" type="number" value="100"></div></div>
- <label>ملف PDF (اختياري، لحد 1.5 ميجا) أو رابط</label><input id="f" type="file" accept=".pdf"><input id="u" placeholder="رابط الامتحان" style="margin-top:8px">
+ <label>رابط الامتحان (Google Form / Drive / أي رابط)</label><input id="u" placeholder="https://...">
  <div class="bar"><button class="btn bs" onclick="addE()">إضافة الامتحان</button></div></div>
  <div class="card">${tbl(["الامتحان","المجموعة","الدرجة","الملف",""],D.exams.map(e=>[esc(e.title),gname(e.group),e.max,e.file?`<a href="${e.file}" download="${esc(e.title)}.pdf">تحميل</a>`:(e.url?`<a href="${esc(e.url)}">فتح</a>`:"-"),del("exams",e.id)]))}</div>`)};
-window.addE=()=>{const t=fv("t");if(!t)return alert("اكتب العنوان");const f=$("#f").files[0];const mk=file=>{D.exams.push({id:uid(),title:t,group:$("#g").value,max:fv("m"),url:fv("u"),file});try{save()}catch(e){D.exams.pop();return alert("الملف كبير، استخدم رابط")}go()};
- if(f){if(f.size>1.5e6)return alert("الملف أكبر من 1.5 ميجا، استخدم رابط");const r=new FileReader();r.onload=()=>mk(r.result);r.readAsDataURL(f)}else mk("")};
+window.addE=()=>{const t=fv("t"),u=fv("u");if(!t)return alert("اكتب العنوان");if(!u)return alert("اكتب رابط الامتحان");D.exams.push({id:uid(),title:t,group:$("#g").value,max:fv("m"),url:u,file:""});save();go()};
 
 SEC.content=()=>{
  page("المحتوى والتطبيقات",`<div class="card"><b>تطبيقات المعلم</b><div class="bar"><a class="btn sm bg" href="${QUANT}">تطبيق القنديل للكمي</a></div></div>
@@ -225,35 +238,61 @@ SEC.msgs=()=>{
 window.rM=()=>{const t=fv("t");if(!t)return alert("اكتب الرسالة");const g=fv("g");D.msgs.push({id:uid(),text:t,group:g,date:today()});save();const st=D.students.filter(s=>!g||s.group==g);
  $("#sl").innerHTML=tbl(["الطالب",""],st.map(s=>[esc(s.name),`<a class="btn sm b3" target="_blank" href="${wa(s.phone,t)}">إرسال</a>`]))};
 
-const ME=()=>{try{return JSON.parse(localStorage.getItem("qandil_me")||"null")}catch(e){return null}};
-const pn=p=>{p=String(p||"").replace(/\D/g,"");if(p.startsWith("00"))p=p.slice(2);if(p.startsWith("966"))p="0"+p.slice(3);return p};
+function loading(){$("#app").innerHTML='<div class="wrap"><div class="empty">جاري التحميل...</div></div>'}
 function login(){
- $("#app").innerHTML=`<div class="wrap"><div class="card"><h2>دخول الطالب</h2><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel">
+ $("#app").innerHTML=`<div class="wrap"><div class="card"><h2>دخول الطالب</h2><label>رقم الجوال</label><input id="p" type="tel" inputmode="tel"><label>كلمة السر</label><input id="w" type="password">
  <div class="bar"><button class="btn b1" onclick="doLogin()">دخول</button><a class="btn b2" href="#/">رجوع</a></div></div></div>`;
 }
-window.doLogin=()=>{const p=fv("p");if(!p)return alert("اكتب رقم الجوال");const s=D.students.concat(D.pending).find(x=>pn(x.phone)==pn(p));if(!s)return alert("الرقم ده مش مسجل. سجل الأول من «تسجيل طالب جديد»");localStorage.setItem("qandil_me",JSON.stringify({name:s.name,phone:s.phone,group:s.group}));location.hash="#/me"};
-window.outS=()=>{localStorage.removeItem("qandil_me");location.hash="#/"};
-function me(){
- const m=ME();if(!m){location.hash="#/login";return}
- const ex=D.exams.filter(e=>!e.group||e.group==m.group),co=D.content.filter(c=>!c.group||c.group==m.group),ls=D.lessons.filter(l=>!l.group||l.group==m.group).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+window.doLogin=async()=>{const p=fv("p"),w=$("#w").value;if(!p||!w)return alert("اكتب الجوال وكلمة السر");try{const a=await PBP;await a.signIn(mail(p),w);location.hash="#/me";go()}catch(e){alert("الجوال أو كلمة السر غير صحيحة")}};
+window.outS=async()=>{const a=await PBP;await a.signOut();OWNER_IN=false;location.hash="#/";go()};
+async function me(){
+ const a=await PBP;const u=a.auth.currentUser;if(!u){location.hash="#/login";return}
+ loading();let m=null,pub={groups:[],exams:[],content:[],lessons:[]};
+ try{const r=await a.getDoc(a.doc(a.db,"plat_reg",u.uid));if(r.exists())m=r.data()}catch(e){}
+ if(!m){$("#app").innerHTML='<div class="wrap"><div class="card"><b>الحساب ده مش حساب طالب.</b><div class="bar"><button class="btn b2" onclick="outS()">خروج</button></div></div></div>';return}
+ try{const r=await a.getDoc(a.doc(a.db,"plat_pub","public"));if(r.exists())pub=Object.assign(pub,JSON.parse(r.data().json))}catch(e){}
+ const gn=(pub.groups.find(g=>g.id==m.group)||{}).name||"";
+ const mine=x=>!x.group||x.group==m.group;
+ const ex=pub.exams.filter(mine),co=pub.content.filter(mine),ls=pub.lessons.filter(mine).sort((x,y)=>((y.date||"")+(y.time||"")).localeCompare((x.date||"")+(x.time||"")));
+ const open=u=>u?`<a class="btn sm bg" href="${esc(u)}">فتح</a>`:"-";
  $("#app").innerHTML=`<div class="top"><h2>أهلا ${esc(m.name)}</h2><button onclick="outS()">خروج</button></div><div class="wrap">
- <div class="card"><b>الأسئلة والاختبارات</b> <span class="tag">${gname(m.group)}</span>
- ${ex.length?tbl(["الاختبار","الدرجة",""],ex.map(e=>[esc(e.title),esc(e.max||"-"),e.file?`<a class="btn sm bg" href="${e.file}" download="${esc(e.title)}.pdf">فتح</a>`:(e.url?`<a class="btn sm bg" href="${esc(e.url)}">فتح</a>`:"-")])):`<div class="empty">مفيش أسئلة متاحة دلوقتي. هتظهر هنا أول ما الأستاذ يضيفها.</div>`}</div>
+ <div class="card"><b>الأسئلة والاختبارات</b> <span class="tag">${esc(gn)}</span>
+ ${ex.length?tbl(["الاختبار","الدرجة",""],ex.map(e=>[esc(e.title),esc(e.max||"-"),open(e.url)])):`<div class="empty">مفيش أسئلة متاحة دلوقتي. هتظهر هنا أول ما الأستاذ يضيفها.</div>`}</div>
  <div class="card"><b>الفيديوهات والمحتوى</b>
- ${co.length?tbl(["العنوان","النوع",""],co.map(c=>[esc(c.title),`<span class="tag">${esc(c.kind)}</span>`,`<a class="btn sm bg" href="${esc(c.url)}">فتح</a>`])):`<div class="empty">لسه مفيش فيديوهات.</div>`}</div>
+ ${co.length?tbl(["العنوان","النوع",""],co.map(c=>[esc(c.title),`<span class="tag">${esc(c.kind)}</span>`,open(c.url)])):`<div class="empty">لسه مفيش فيديوهات.</div>`}</div>
  <div class="card"><b>روابط الشرح والحصص</b>
- ${ls.length?tbl(["الحصة","الموعد",""],ls.map(l=>[esc(l.title),esc(l.date+" "+(l.time||"")),`<a class="btn sm bg" href="${esc(l.url)}">دخول</a>`])):`<div class="empty">لسه مفيش روابط.</div>`}</div>
+ ${ls.length?tbl(["الحصة","الموعد",""],ls.map(l=>[esc(l.title),esc((l.date||"")+" "+(l.time||"")),`<a class="btn sm bg" href="${esc(l.url)}">دخول</a>`])):`<div class="empty">لسه مفيش روابط.</div>`}</div>
  <div class="card"><b>حل الأسئلة أونلاين</b><div class="bar"><a class="btn b1" href="${QUANT}">تطبيق القنديل للكمي</a></div></div></div>`;
 }
+function tlogin(){
+ $("#app").innerHTML=`<div class="wrap"><div class="card"><h2>دخول المعلم</h2><label>البريد الإلكتروني</label><input id="te" type="email" autocomplete="username"><label>كلمة السر</label><input id="tw" type="password" autocomplete="current-password">
+ <div class="bar"><button class="btn b1" onclick="doTLogin()">دخول</button><a class="btn b2" href="#/">رجوع</a></div></div></div>`;
+}
+window.doTLogin=async()=>{const e=fv("te"),w=$("#tw").value;if(!e||!w)return alert("اكتب البريد وكلمة السر");
+ try{const a=await PBP;const c=await a.signIn(e,w);if(c.user.uid!==OWNER){await a.signOut();return alert("ده مش حساب المعلم")}
+  OWNER_IN=true;loading();await loadOwner();location.hash="#/tq-7k2x9m";go()}catch(x){alert("البريد أو كلمة السر غير صحيحة")}};
+window.tout=async()=>{const a=await PBP;await a.signOut();OWNER_IN=false;location.hash="#/";go()};
 function go(){
  const h=location.hash.replace(/^#\/?/,"");window.scrollTo(0,0);
  if(h==="join")return join();
  if(h==="login")return login();
+ const isT=h==="teacher"||h.startsWith("tq-7k2x9m");
+ if(h==="me"||isT){if(!READY)return loading()}
  if(h==="me")return me();
- if(h.startsWith("tq-7k2x9m")){const k=h.split("/")[1];return SEC[k]?SEC[k]():admin()}
+ if(isT){if(!OWNER_IN)return tlogin();const k=h.split("/")[1];const n=D.pending.length;const f=k&&SEC[k]?SEC[k]:admin;f();loadRegs().then(()=>{if(D.pending.length!==n&&location.hash.replace(/^#\/?/,"")===h)f()});return}
  landing();
 }
 window.addEventListener("hashchange",go);go();
+(async()=>{try{const a=await Promise.race([PBP,new Promise((_,r)=>setTimeout(r,8000))]);await a.ready;if(a.auth.currentUser&&a.auth.currentUser.uid===OWNER){OWNER_IN=true;await loadOwner()}}catch(e){}READY=true;go()})();
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,getDocs,collection}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAILSs2mrwK-KwgwuU6fhYyadUBQh_YWS4",authDomain:"qandil-app.firebaseapp.com",projectId:"qandil-app",storageBucket:"qandil-app.firebasestorage.app",messagingSenderId:"962005497557",appId:"1:962005497557:web:b8309f570d1ccaca98545c"});
+const auth=getAuth(app),db=getFirestore(app);
+const ready=new Promise(r=>{const un=onAuthStateChanged(auth,()=>{r();un()})});
+window.__pbres({auth,db,ready,doc,getDoc,setDoc,getDocs,collection,signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signUp:(e,p)=>createUserWithEmailAndPassword(auth,e,p),signOut:()=>signOut(auth)});
 </script>
 </body>
 </html>
