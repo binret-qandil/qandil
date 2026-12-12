@@ -1,0 +1,164 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>شد الحبل · جداول الضرب حتى ٩</title><style>
+:root{color-scheme:light;font-family:Tahoma,Arial,sans-serif;color:#251f21;background:#f4efec;line-height:1.65}*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,36px)}main{max-width:860px;margin:auto;background:white;border-radius:24px;overflow:hidden;box-shadow:0 10px 38px #251f2118}.hero{padding:clamp(20px,4vw,34px);background:#163933;color:white}.eyebrow{font-size:14px;color:#d7eee7;margin:0}h1{font-size:clamp(26px,5vw,42px);line-height:1.28;margin:6px 0 8px}p{margin:0}.by{font-size:14px;color:#d7eee7}.play{padding:clamp(18px,4vw,34px)}button{cursor:pointer;min-height:49px;border-radius:8px;padding:10px 14px;font:inherit;font-weight:bold;border:1px solid #cbd8d3;color:#251f21;background:#fafcfb}button:hover:not(:disabled){border-color:#216151;background:#eff8f4}button:focus-visible{outline:3px solid #367c6c;outline-offset:3px}button:disabled{cursor:default;opacity:1}.cta{background:#216151;color:white;border:0}.cta:hover:not(:disabled){background:#164937}.ghost{background:transparent}input[type=text]{font:inherit;font-weight:bold;width:100%;max-width:340px;padding:12px 14px;border-radius:8px;border:1px solid #cbd8d3;background:#fafcfb;color:#251f21;text-align:center}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.col{display:grid;gap:12px;justify-items:center}.arena{margin:6px 0 14px}.teams{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-bottom:4px}.teamR{color:#216151}.teamL{color:#b3382f}.ropewrap{position:relative;height:86px}.rope{position:absolute;top:38px;right:0;left:0;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#c9a35b 0 14px,#b8904a 14px 28px)}.goal{position:absolute;top:26px;width:4px;height:40px;border-radius:2px;background:#8a7a5c66}.goalR{right:0}.goalL{left:0}.midline{position:absolute;top:22px;right:calc(50% - 2px);width:4px;height:48px;border-radius:2px;background:#16393322}.knot{position:absolute;top:14px;right:50%;transform:translateX(50%);transition:right .6s ease;display:grid;justify-items:center;gap:0}.flag{width:0;height:0;border-inline-start:11px solid transparent;border-inline-end:11px solid transparent;border-top:14px solid #b3382f}.knotdot{width:16px;height:16px;border-radius:50%;background:#163933;border:3px solid white;box-shadow:0 1px 5px #0005;margin-top:-2px}.puller{position:absolute;top:24px;font-size:26px;transition:right .6s ease,left .6s ease}.pullR{transform:scaleX(-1)}.stats{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;color:#585254;font-size:15px}.lesson{font-size:15px;color:#216151;font-weight:bold}h2{font-size:clamp(22px,4vw,32px);line-height:1.55;margin:8px 0 13px;text-align:center}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{text-align:center}.choices button.good{background:#e4f5e9;border-color:#267461}.choices button.bad{background:#fff0ee;border-color:#b3382f}.msg{font-weight:bold;color:#216151;text-align:center;min-height:28px;margin-top:10px}.msg.badmsg{color:#96302a}.turn{text-align:center;font-weight:bold;font-size:17px;margin-bottom:6px}.board{width:100%;border-collapse:collapse;font-size:15px}.board th,.board td{padding:8px 6px;border-bottom:1px solid #e6efeb;text-align:center}.board th{background:#163933;color:white}.board tr:first-child td{font-weight:bold}.board td:first-child,.board th:first-child{text-align:start}.note{font-size:13px;color:#585254;text-align:center}h2:focus{outline:none}.big{font-size:clamp(26px,5vw,40px);font-weight:bold;text-align:center;margin:6px 0}.end{display:grid;gap:12px;justify-items:center}[hidden]{display:none!important}@media(max-width:560px){.choices{grid-template-columns:1fr}}
+</style><main>
+<header class="hero"><p class="eyebrow">الصف الثالث الابتدائي · الفصل الدراسي الأول</p><h1>شد الحبل</h1><p>جداول الضرب حتى ٩ · كل إجابة صحيحة تشدّ الحبل لفريقك</p><p class="by">إعداد: أ/ أحمد عادل</p></header>
+
+<section class="play col" id="start">
+<p style="text-align:center;font-weight:bold">اكتب اسمك ثم اختر طريقة اللعب</p>
+<input type="text" id="name" maxlength="30" placeholder="اسم الطالب" autocomplete="off">
+<div class="row">
+<button class="cta" id="solo" type="button">العب ضد الجهاز</button>
+<button id="duo" type="button">فريقان على نفس الجهاز</button>
+<button class="ghost" id="boardBtn" type="button">لوحة المتصدرين</button>
+</div>
+<p class="note">٢٤ سؤالًا في المباراة · الإجابة الصحيحة تشد الحبل خطوة، والخاطئة تشدّه للخصم</p>
+</section>
+
+<section class="play" id="game" hidden>
+<div class="arena">
+<div class="teams"><span class="teamR" id="nameR"></span><span class="teamL" id="nameL"></span></div>
+<div class="ropewrap" id="ropewrap">
+<div class="rope"></div><div class="goal goalR"></div><div class="goal goalL"></div><div class="midline"></div>
+<div class="puller pullR" id="pullR">💪</div><div class="puller pullL" id="pullL">💪</div>
+<div class="knot" id="knot"><div class="flag" id="flag"></div><div class="knotdot"></div></div>
+</div>
+</div>
+<p class="turn" id="turn"></p>
+<div class="stats"><span id="counter"></span><span id="scoreR"></span><span id="scoreL"></span></div>
+<p class="lesson" id="lesson"></p>
+<h2 id="question" tabindex="-1"></h2>
+<div class="choices" id="choices"></div>
+<p class="msg" id="feedback" aria-live="polite"></p>
+</section>
+
+<section class="play end" id="done" hidden>
+<h2 class="big" id="winner" tabindex="-1"></h2>
+<p id="finalScore"></p>
+<p class="note" id="saved"></p>
+<div class="row"><button class="cta" id="again" type="button">مباراة جديدة</button><button class="ghost" id="toBoard" type="button">لوحة المتصدرين</button><button class="ghost" id="home" type="button">الصفحة الأولى</button></div>
+</section>
+
+<section class="play col" id="board" hidden>
+<h2 style="margin:0">لوحة المتصدرين</h2>
+<p class="note">أفضل النتائج في مباريات «ضد الجهاز» · تتحدث تلقائيًا</p>
+<table class="board"><thead><tr><th>الطالب</th><th>الصحيحة</th><th>من</th><th>الزمن</th><th>التاريخ</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="note" id="boardMsg"></p>
+<div class="row"><button class="cta" id="boardBack" type="button">رجوع</button><button class="ghost" id="boardRefresh" type="button">تحديث</button></div>
+</section>
+</main>
+<script>
+const bank=[["جدول الضرب في ٥", "في كل صف ٥ كراسات، وعدد الصفوف ٥. كم عدد الكراسات كلها؟", "٢٥", "٢٤", "٢٦", "٢٣"], ["جدول الضرب في ٩", "٩ × ١ = ؟", "٩", "٨", "١٠", "٧"], ["جدول الضرب في ٣", "٣ × ٧ = ؟", "٢١", "٢٠", "٢٢", "١٩"], ["جدول الضرب في ٧", "٣ × ٧ = ؟", "٢١", "٢٠", "٢٢", "١٩"], ["جدول الضرب في ٧", "٧ × ٩ = ؟", "٦٣", "٦٢", "٦٤", "٦١"], ["جدول الضرب في ٩", "٩ × ٦ = ؟", "٥٤", "٥٣", "٥٥", "٥٢"], ["جدول الضرب في ٣", "مع كل طالب ٣ ملصقات، وعدد الطلاب ٢. كم عدد الملصقات كلها؟", "٦", "٥", "٧", "٤"], ["جدول الضرب في ٥", "٥ × ١ = ؟", "٥", "٤", "٦", "٣"], ["جدول الضرب في ٢", "١٠ × ٢ = ؟", "٢٠", "١٩", "٢١", "١٨"], ["جدول الضرب في ٨", "٨ × ٧ = ؟", "٥٦", "٥٥", "٥٧", "٥٤"], ["جدول الضرب في ٦", "٦ × ٣ = ؟", "١٨", "١٧", "١٩", "١٦"], ["جدول الضرب في ٢", "في كل صف ٢ كراسات، وعدد الصفوف ٢. كم عدد الكراسات كلها؟", "٤", "٣", "٥", "٢"], ["جدول الضرب في ٧", "٦ × ٧ = ؟", "٤٢", "٤١", "٤٣", "٤٠"], ["جدول الضرب في ٨", "٢ × ٨ = ؟", "١٦", "١٥", "١٧", "١٤"], ["جدول الضرب في ٤", "٤ × ٤ = ؟", "١٦", "١٥", "١٧", "١٤"], ["جدول الضرب في ٨", "٩ × ٨ = ؟", "٧٢", "٧١", "٧٣", "٧٠"], ["جدول الضرب في ٤", "في كل صندوق ٤ برتقالات، ومعنا ٦ صناديق. كم عدد البرتقالات كلها؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٧", "٧ × ٨ = ؟", "٥٦", "٥٥", "٥٧", "٥٤"], ["جدول الضرب في ٤", "١٠ × ٤ = ؟", "٤٠", "٣٩", "٤١", "٣٨"], ["جدول الضرب في ٤", "٥ × ٤ = ؟", "٢٠", "١٩", "٢١", "١٨"], ["جدول الضرب في ٢", "٢ × ٧ = ؟", "١٤", "١٣", "١٥", "١٢"], ["جدول الضرب في ٩", "٩ × ٣ = ؟", "٢٧", "٢٦", "٢٨", "٢٥"], ["جدول الضرب في ٨", "٨ × ٨ = ؟", "٦٤", "٦٣", "٦٥", "٦٢"], ["جدول الضرب في ٢", "١ × ٢ = ؟", "٢", "١", "٣", "٤"], ["جدول الضرب في ٦", "١ × ٦ = ؟", "٦", "٥", "٧", "٤"], ["جدول الضرب في ٦", "٥ × ٦ = ؟", "٣٠", "٢٩", "٣١", "٢٨"], ["جدول الضرب في ٤", "٢ × ٤ = ؟", "٨", "٧", "٩", "٦"], ["جدول الضرب في ٤", "٤ × ٩ = ؟", "٣٦", "٣٥", "٣٧", "٣٤"], ["جدول الضرب في ٢", "٤ × ٢ = ؟", "٨", "٧", "٩", "٦"], ["جدول الضرب في ٤", "٤ × ٦ = ؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٣", "٢ × ٣ = ؟", "٦", "٥", "٧", "٤"], ["جدول الضرب في ٣", "٣ × ٩ = ؟", "٢٧", "٢٦", "٢٨", "٢٥"], ["جدول الضرب في ٦", "٩ × ٦ = ؟", "٥٤", "٥٣", "٥٥", "٥٢"], ["جدول الضرب في ٣", "٣ × ٣ = ؟", "٩", "٨", "١٠", "٧"], ["جدول الضرب في ٢", "٩ × ٢ = ؟", "١٨", "١٧", "١٩", "١٦"], ["جدول الضرب في ٣", "١٠ × ٣ = ؟", "٣٠", "٢٩", "٣١", "٢٨"], ["جدول الضرب في ٤", "في كل سيارة ٤ ركاب، وعدد السيارات ٧. كم عدد الركاب كلهم؟", "٢٨", "٢٧", "٢٩", "٢٦"], ["جدول الضرب في ٦", "٦ × ٢ = ؟", "١٢", "١١", "١٣", "١٠"], ["جدول الضرب في ٦", "٦ × ٤ = ؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٢", "في كل علبة ٢ أقلام، ومعنا ٣ علب. كم عدد الأقلام كلها؟", "٦", "٥", "٧", "٤"], ["جدول الضرب في ٥", "٥ × ٦ = ؟", "٣٠", "٢٩", "٣١", "٢٨"], ["جدول الضرب في ٧", "٧ × ٢ = ؟", "١٤", "١٣", "١٥", "١٢"], ["جدول الضرب في ٤", "١ × ٤ = ؟", "٤", "٣", "٥", "٢"], ["جدول الضرب في ٩", "٩ × ٤ = ؟", "٣٦", "٣٥", "٣٧", "٣٤"], ["جدول الضرب في ٤", "٤ × ٨ = ؟", "٣٢", "٣١", "٣٣", "٣٠"], ["جدول الضرب في ٢", "٢ × ٥ = ؟", "١٠", "٩", "١١", "٨"], ["جدول الضرب في ٧", "٧ × ٧ = ؟", "٤٩", "٤٨", "٥٠", "٤٧"], ["جدول الضرب في ٩", "٧ × ٩ = ؟", "٦٣", "٦٢", "٦٤", "٦١"], ["جدول الضرب في ٩", "٩ × ٩ = ؟", "٨١", "٨٠", "٨٢", "٧٩"], ["جدول الضرب في ٣", "٣ × ٥ = ؟", "١٥", "١٤", "١٦", "١٣"], ["جدول الضرب في ٨", "٣ × ٨ = ؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٦", "في كل حديقة ٦ أشجار، وعدد الحدائق ٦. كم عدد الأشجار كلها؟", "٣٦", "٣٥", "٣٧", "٣٤"], ["جدول الضرب في ٥", "٥ × ٩ = ؟", "٤٥", "٤٤", "٤٦", "٤٣"], ["جدول الضرب في ٥", "٥ × ١٠ = ؟", "٥٠", "٤٩", "٥١", "٤٨"], ["جدول الضرب في ٣", "٦ × ٣ = ؟", "١٨", "١٧", "١٩", "١٦"], ["جدول الضرب في ٨", "في كل صف ٨ كراسات، وعدد الصفوف ٢. كم عدد الكراسات كلها؟", "١٦", "١٥", "١٧", "١٤"], ["جدول الضرب في ٧", "٧ × ١٠ = ؟", "٧٠", "٦٩", "٧١", "٦٨"], ["جدول الضرب في ٧", "في كل صندوق ٧ برتقالات، ومعنا ٩ صناديق. كم عدد البرتقالات كلها؟", "٦٣", "٦٢", "٦٤", "٦١"], ["جدول الضرب في ٧", "٧ × ١ = ؟", "٧", "٦", "٨", "٥"], ["جدول الضرب في ٣", "في كل حديقة ٣ أشجار، وعدد الحدائق ٨. كم عدد الأشجار كلها؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٦", "مع كل طالب ٦ ملصقات، وعدد الطلاب ٧. كم عدد الملصقات كلها؟", "٤٢", "٤١", "٤٣", "٤٠"], ["جدول الضرب في ٨", "٤ × ٨ = ؟", "٣٢", "٣١", "٣٣", "٣٠"], ["جدول الضرب في ٥", "٤ × ٥ = ؟", "٢٠", "١٩", "٢١", "١٨"], ["جدول الضرب في ٩", "في كل حديقة ٩ أشجار، وعدد الحدائق ٥. كم عدد الأشجار كلها؟", "٤٥", "٤٤", "٤٦", "٤٣"], ["جدول الضرب في ٧", "٥ × ٧ = ؟", "٣٥", "٣٤", "٣٦", "٣٣"], ["جدول الضرب في ٥", "٥ × ٥ = ؟", "٢٥", "٢٤", "٢٦", "٢٣"], ["جدول الضرب في ٢", "٢ × ٦ = ؟", "١٢", "١١", "١٣", "١٠"], ["جدول الضرب في ٩", "٩ × ١٠ = ؟", "٩٠", "٨٩", "٩١", "٨٨"], ["جدول الضرب في ٨", "٨ × ١ = ؟", "٨", "٧", "٩", "٦"], ["جدول الضرب في ٨", "في كل علبة ٨ أقلام، ومعنا ٣ علب. كم عدد الأقلام كلها؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٧", "٧ × ٤ = ؟", "٢٨", "٢٧", "٢٩", "٢٦"], ["جدول الضرب في ٥", "٢ × ٥ = ؟", "١٠", "٩", "١١", "٨"], ["جدول الضرب في ٤", "٣ × ٤ = ؟", "١٢", "١١", "١٣", "١٠"], ["جدول الضرب في ٣", "٨ × ٣ = ؟", "٢٤", "٢٣", "٢٥", "٢٢"], ["جدول الضرب في ٥", "٧ × ٥ = ؟", "٣٥", "٣٤", "٣٦", "٣٣"], ["جدول الضرب في ٢", "٨ × ٢ = ؟", "١٦", "١٥", "١٧", "١٤"], ["جدول الضرب في ٧", "في كل سيارة ٧ ركاب، وعدد السيارات ٥. كم عدد الركاب كلهم؟", "٣٥", "٣٤", "٣٦", "٣٣"], ["جدول الضرب في ٢", "٢ × ٣ = ؟", "٦", "٥", "٧", "٤"], ["جدول الضرب في ٥", "٨ × ٥ = ؟", "٤٠", "٣٩", "٤١", "٣٨"], ["جدول الضرب في ٩", "٩ × ٢ = ؟", "١٨", "١٧", "١٩", "١٦"], ["جدول الضرب في ٤", "٤ × ٧ = ؟", "٢٨", "٢٧", "٢٩", "٢٦"], ["جدول الضرب في ٩", "٩ × ٨ = ؟", "٧٢", "٧١", "٧٣", "٧٠"], ["جدول الضرب في ٥", "في كل علبة ٥ أقلام، ومعنا ٨ علب. كم عدد الأقلام كلها؟", "٤٠", "٣٩", "٤١", "٣٨"], ["جدول الضرب في ٩", "مع كل طالب ٩ ملصقات، وعدد الطلاب ٤. كم عدد الملصقات كلها؟", "٣٦", "٣٥", "٣٧", "٣٤"], ["جدول الضرب في ٦", "٦ × ٦ = ؟", "٣٦", "٣٥", "٣٧", "٣٤"], ["جدول الضرب في ٣", "٣ × ٤ = ؟", "١٢", "١١", "١٣", "١٠"], ["جدول الضرب في ٦", "٦ × ٧ = ؟", "٤٢", "٤١", "٤٣", "٤٠"], ["جدول الضرب في ٥", "٥ × ٣ = ؟", "١٥", "١٤", "١٦", "١٣"], ["جدول الضرب في ٢", "٢ × ٢ = ؟", "٤", "٣", "٥", "٢"], ["جدول الضرب في ٩", "٩ × ٥ = ؟", "٤٥", "٤٤", "٤٦", "٤٣"], ["جدول الضرب في ٦", "١٠ × ٦ = ؟", "٦٠", "٥٩", "٦١", "٥٨"], ["جدول الضرب في ٦", "٦ × ٨ = ؟", "٤٨", "٤٧", "٤٩", "٤٦"], ["جدول الضرب في ٨", "٥ × ٨ = ؟", "٤٠", "٣٩", "٤١", "٣٨"], ["جدول الضرب في ٨", "٨ × ٦ = ؟", "٤٨", "٤٧", "٤٩", "٤٦"], ["جدول الضرب في ٣", "١ × ٣ = ؟", "٣", "٢", "٤", "١"], ["جدول الضرب في ٨", "١٠ × ٨ = ؟", "٨٠", "٧٩", "٨١", "٧٨"]];
+const FB_KEY="AIzaSyAILSs2mrwK-KwgwuU6fhYyadUBQh_YWS4";
+const FB_COL="https://firestore.googleapis.com/v1/projects/qandil-app/databases/(default)/documents/tug_rope_scores";
+const el=id=>document.getElementById(id), ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const WIN=5, TOTAL=24;
+let mode='solo', names={R:'أنا',L:'الجهاز'}, qs=[], i=0, pos=0, scR=0, scL=0, t0=0, timer=null, busy=false;
+
+function shuf(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function startGame(m){
+  mode=m;
+  const n=el('name').value.trim();
+  if(mode==='solo'){names={R:n||'أنا',L:'الجهاز'}}
+  else{names={R:'الفريق الأيمن',L:'الفريق الأيسر'}}
+  qs=shuf(bank.slice()).slice(0,TOTAL);
+  i=0;pos=0;scR=0;scL=0;t0=Date.now();
+  el('start').hidden=true;el('done').hidden=true;el('board').hidden=true;el('game').hidden=false;
+  el('nameR').textContent=names.R;el('nameL').textContent=names.L;
+  draw();show();
+}
+function draw(){
+  const half=el('ropewrap').clientWidth/2, step=half/(WIN+1);
+  const off=pos*step;
+  el('knot').style.right=`calc(50% + ${-off}px)`;
+  el('pullR').style.right=`calc(50% + ${-off+26}px)`;
+  el('pullL').style.left=`calc(50% + ${off+26}px)`;
+  el('flag').style.borderTopColor = pos>0?'#216151':(pos<0?'#b3382f':'#8a7a5c');
+  el('scoreR').textContent=`${names.R}: ${ar(scR)}`;
+  el('scoreL').textContent=`${names.L}: ${ar(scL)}`;
+}
+function turnName(){ if(mode==='solo')return names.R; return (i%2===0)?names.R:names.L }
+function show(){
+  busy=false;
+  const [lesson,q,...opts0]=qs[i];
+  const right=opts0[0], opts=shuf(opts0.slice());
+  el('counter').textContent=`السؤال ${ar(i+1)} من ${ar(qs.length)}`;
+  el('turn').textContent = mode==='solo' ? '' : `الدور على: ${turnName()}`;
+  el('lesson').textContent=lesson;
+  el('question').textContent=q;
+  el('feedback').textContent='';el('feedback').className='msg';
+  const box=el('choices');box.replaceChildren();
+  opts.forEach((v,j)=>{
+    const b=document.createElement('button'),n=document.createElement('span'),a=document.createElement('bdi');
+    b.type='button';n.className='mark';n.textContent='أبجد'[j];n.style.marginInlineEnd='8px';a.textContent=v;b.append(n,a);box.append(b);
+    b.addEventListener('click',()=>{
+      if(busy)return;busy=true;
+      Array.from(box.children).forEach((c,k)=>{c.disabled=true;if(opts[k]===right)c.classList.add('good')});
+      const me=turnName();
+      if(v===right){
+        if(me===names.R){pos++;scR++}else{pos--;scL++}
+        el('feedback').textContent='إجابة صحيحة! شدّة قوية 💪';
+      }else{
+        b.classList.add('bad');
+        if(me===names.R){pos--;scL++}else{pos++;scR++}
+        el('feedback').classList.add('badmsg');
+        el('feedback').textContent=`خطأ! الإجابة الصحيحة: ${right}`;
+      }
+      draw();
+      setTimeout(()=>{ i++;
+        if(pos>=WIN||pos<=-WIN||i>=qs.length) endGame(); else show();
+      },1400);
+    });
+  });
+  el('question').focus({preventScroll:true});
+}
+function endGame(){
+  el('game').hidden=true;el('done').hidden=false;
+  const secs=Math.round((Date.now()-t0)/1000);
+  let w;
+  if(pos>0)w=`الفائز: ${names.R} 🏆`;else if(pos<0)w=`الفائز: ${names.L} 🏆`;else w='تعادل الفريقان!';
+  el('winner').textContent=w;
+  el('finalScore').textContent=`${names.R}: ${ar(scR)} إجابة صحيحة · ${names.L}: ${ar(scL)} · الزمن: ${ar(Math.floor(secs/60))} د ${ar(secs%60)} ث`;
+  el('winner').focus();
+  if(mode==='solo' && el('name').value.trim()){
+    el('saved').textContent='جارٍ حفظ نتيجتك في لوحة المتصدرين…';
+    saveScore(el('name').value.trim(), scR, qs.length, secs).then(ok=>{
+      el('saved').textContent= ok?'تم حفظ نتيجتك في لوحة المتصدرين ✓':'تعذر حفظ النتيجة (تحقق من الاتصال)';
+    });
+  } else el('saved').textContent='';
+}
+async function saveScore(name,correct,total,seconds){
+  try{
+    const r=await fetch(FB_COL+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({fields:{name:{stringValue:name.slice(0,40)},correct:{integerValue:String(correct)},total:{integerValue:String(total)},seconds:{integerValue:String(seconds)},ts:{timestampValue:new Date().toISOString()}}})});
+    return r.ok;
+  }catch(e){return false}
+}
+async function loadBoard(){
+  el('boardMsg').textContent='جارٍ التحميل…';el('rows').replaceChildren();
+  try{
+    const r=await fetch(FB_COL+'?key='+FB_KEY+'&pageSize=300');
+    const d=await r.json();
+    if(!r.ok)throw 0;
+    const docs=(d.documents||[]).map(x=>({n:x.fields.name.stringValue,c:+x.fields.correct.integerValue,t:+x.fields.total.integerValue,s:+x.fields.seconds.integerValue,ts:x.fields.ts.timestampValue}));
+    docs.sort((a,b)=>b.c-a.c||a.s-b.s);
+    docs.slice(0,50).forEach((x,k)=>{
+      const tr=document.createElement('tr');
+      [x.n,ar(x.c),ar(x.t),ar(Math.floor(x.s/60))+' د '+ar(x.s%60)+' ث',new Date(x.ts).toLocaleDateString('ar-SA')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+      if(k===0)tr.firstChild.textContent='🥇 '+tr.firstChild.textContent;
+      el('rows').append(tr);
+    });
+    el('boardMsg').textContent=docs.length?'':'لا توجد نتائج بعد — كن أول من يلعب!';
+  }catch(e){el('boardMsg').textContent='تعذر تحميل اللوحة (تحقق من الاتصال)'}
+}
+function openBoard(){el('start').hidden=true;el('game').hidden=true;el('done').hidden=true;el('board').hidden=false;loadBoard();clearInterval(timer);timer=setInterval(loadBoard,30000)}
+el('solo').addEventListener('click',()=>startGame('solo'));
+el('duo').addEventListener('click',()=>startGame('duo'));
+el('boardBtn').addEventListener('click',openBoard);
+el('toBoard').addEventListener('click',openBoard);
+el('boardRefresh').addEventListener('click',loadBoard);
+el('boardBack').addEventListener('click',()=>{clearInterval(timer);el('board').hidden=true;el('start').hidden=false});
+el('again').addEventListener('click',()=>startGame(mode));
+el('home').addEventListener('click',()=>{el('done').hidden=true;el('start').hidden=false});
+addEventListener('resize',draw);
+if(location.hash==='#board')openBoard();
+</script></html>
