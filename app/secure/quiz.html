@@ -342,6 +342,25 @@ function fmtReason(r){
 const SUPPORTED=['multiple_choice','number','ratio','percentage','symbolic','choice_set','boolean','prime_factorization','quotient_remainder','equation_analysis'];
 let TOPICS=null;
 const pageCache={};
+// Keep the legacy question and its stored references intact. Select the corrected
+// version only when creating a new Leaks attempt; resolve explicit versioned refs.
+const Q160_PAGE=409,Q160_LEGACY='n409-mxm1kg7m',Q160_NEW='n409-mxm1kg7m-v2';
+const Q160_STEPS=['مجموع الإيداعات: ١٥ × ١٥ = ٢٢٥ ريالًا.','الرصيد بعد ١٥ أسبوعًا: ٣٥ + ٢٢٥ = ٢٦٠ ريالًا.','الإجابة: ج (٢٦٠ ريالًا).'];
+function correctedQ160(){
+  STEP_SOL[Q160_NEW]={s:Q160_STEPS};
+  return {id:Q160_NEW,verified:true,type:'multiple_choice',
+    text:'تودع سارة ١٥ ريالًا في حسابها كل أسبوع. إذا كان رصيدها الآن ٣٥ ريالًا، فكم يصبح بعد ١٥ أسبوعًا؟',
+    options:['٢٢٥','٢٤٥','٢٦٠','٢٨٥'],correct:'2',answerDisplay:'ج',
+    answerSpec:{type:'multiple_choice',option_index_1based:3},steps:Q160_STEPS};
+}
+function resolveSavedQuestions(page,questions,ids){
+  const matches=questions.filter(q=>ids.includes(q.id));
+  if(page===Q160_PAGE&&ids.includes(Q160_NEW)&&questions.some(q=>q.id===Q160_LEGACY)&&!matches.some(q=>q.id===Q160_NEW))matches.push(correctedQ160());
+  return matches;
+}
+function freshLeaksQuestions(items){
+  return items.map(it=>it.page===Q160_PAGE&&it.q.id===Q160_LEGACY?{...it,q:correctedQ160()}:it);
+}
 async function loadPage(n){
   if(pageCache[n])return pageCache[n];
   let d=await Promise.race([parent.QP.page(n),new Promise((_,rj)=>setTimeout(()=>rj(new Error('lp-to-'+n)),15000))]);
@@ -523,7 +542,7 @@ async function startTrain(lessonId){
   const items=await collect(L.trainPages);
   newSession({mode:'train',sid:'l'+lessonId,title:'تدريب: '+L.name,items,timed:null});
 }
-const LEAKS_PAGES=[401,402,403,404,405,406,407,408,409,410,411,412,413]; async function startLeaks(){   view().innerHTML='<div class="spin">جارٍ تجهيز التسريبات…</div>';   {const sd='leaks';if(!FORCE&&savedOf(sd))return resume(sd);FORCE=false;}   const items=await collect(LEAKS_PAGES);   newSession({mode:'train',sid:'leaks',title:'تسريبات',items,timed:'q',perQ:60}); } async function startMock(){
+const LEAKS_PAGES=[401,402,403,404,405,406,407,408,409,410,411,412,413]; async function startLeaks(){   view().innerHTML='<div class="spin">جارٍ تجهيز التسريبات…</div>';   {const sd='leaks';if(!FORCE&&savedOf(sd))return resume(sd);FORCE=false;}   const items=await collect(LEAKS_PAGES);   newSession({mode:'train',sid:'leaks',title:'تسريبات',items:freshLeaksQuestions(items),timed:'q',perQ:60}); } async function startMock(){
   view().innerHTML='<div class="spin">جارٍ تجهيز اختبار تجريبي شامل…</div>';
   const allPages=[];
   for(const L of TOPICS.lessons){allPages.push(...L.trainPages);for(const t of L.tests)allPages.push(...t.pages);}
@@ -543,7 +562,7 @@ async function startWrongs(){
   const W=store.get().wrongs||{};
   const refs={};for(const r of w){const[p,qid]=r.split('|');(refs[p]=refs[p]||[]).push(qid);}
   let items=[];
-  for(const p of Object.keys(refs)){let d;try{d=await loadPage(Number(p));}catch(e){continue;}for(const q of d.questions)if(refs[p].includes(q.id))items.push({page:Number(p),q,wrec:normW(W[p+'|'+q.id])});}
+  for(const p of Object.keys(refs)){let d;try{d=await loadPage(Number(p));}catch(e){continue;}for(const q of resolveSavedQuestions(Number(p),d.questions,refs[p]))items.push({page:Number(p),q,wrec:normW(W[p+'|'+q.id])});}
   items.sort((a,b)=>((a.wrec.corrected)?1:0)-((b.wrec.corrected)?1:0));
   window.__pendingLegacy=w.length-items.length;
   if(!items.length){view().innerHTML=header()+barHTML('مراجعة أخطائي',false,true)+'<div class="card center" style="margin-top:14px">'+(w.length?'عندك '+ar(w.length)+' سؤالًا مخطئًا قيد المراجعة، سيظهر حله عند اعتماده.':'لا توجد أخطاء مسجلة حاليًا.')+'</div>';return;}
@@ -570,7 +589,8 @@ async function resume(sid){
   try{
   const byPage={};for(const r of lite.refs)(byPage[r.page]=byPage[r.page]||[]).push(r.id);
   let items=[];
-  for(const p of Object.keys(byPage)){let d;try{d=await Promise.race([loadPage(Number(p)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('rsv-to')),8000))]);}catch(e){continue;}for(const q of d.questions)if(byPage[p].includes(q.id))items.push({page:Number(p),q});}
+  for(const p of Object.keys(byPage)){let d;try{d=await Promise.race([loadPage(Number(p)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('rsv-to')),8000))]);}catch(e){continue;}for(const q of resolveSavedQuestions(Number(p),d.questions,byPage[p]))items.push({page:Number(p),q});}
+  if(lite.refs.some(r=>r.id===Q160_NEW)&&items.length!==lite.refs.length)return loadFail(lite.title);
   if(!items.length)return bailResume(lite.sid);
   if(lite.mode==='wrongs'){const W=store.get().wrongs||{};items.forEach(it=>{it.wrec=normW(W[it.page+'|'+it.q.id]||null);});}
   const order=lite.refs.map(r=>r.page+'|'+r.id);
@@ -627,7 +647,7 @@ function renderQ(){
   view().innerHTML=barHTML(SESS.title,!!SESS.timed)+`
   <div class="prog"><i style="width:${Math.round((i)/n*100)}%"></i></div>
   <div class="qcard">
-    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
+    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return q.id!==Q160_NEW&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
     ${q.text?`<div class="qtxt"><bdi>${stepHTML(q.text).replace(/\n/g,'<br>')}</bdi></div>${q.figure?`<div class="qimg"><img src="${q.figure}" data-q="${q.id}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${(q.options||[]).map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img src="${q.readerImage||q.image}" data-q="${q.id}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير </div></div>`}
     ${it.wrec?`<div class="wrec">إجابتك الخاطئة: <b>${esc(fmtAns(q,fromCanon(q,it.wrec.a)))}</b>${it.wrec.corrected?' · <span class="wok">صحّحتها ✅</span>':''}</div>`:''}
     ${input}
@@ -689,7 +709,7 @@ function finish(){
   h+='<h2 class="sec">مراجعة الأسئلة</h2>';
   for(const r of rows){
     h+=`<div class="card review-item"><div class="st ${r.ok?'ok':'bad'}">${r.ok?'✅':'❌'} سؤال ${ar(r.i+1)} — صفحة ${ar(r.it.page)}</div>
-    <div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>
+    ${r.it.q.id===Q160_NEW?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text)}</bdi></div><div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
     <div class="ans">إجابتك: <b>${esc(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${corrHTML(r.it.q)}</b></div>
     ${whyBox(r.it.q)}
     </div>`;
