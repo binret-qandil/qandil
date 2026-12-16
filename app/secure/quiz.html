@@ -429,7 +429,7 @@ function isVerifiedComparison(q){return q.id===REVIEWED_COMPARISON||Object.hasOw
 
 // These verified scans print the standard comparison semantics in canonical order.
 // The image renderer and grader share the existing permutation; use it for button words too.
-const VERIFIED_RASTER_COMPARISONS=new Set(["p282-q02","p284-q01","p284-q03","p295-q02","p301-q03","p303-q01","p316-q01","p317-q01","p317-q03","p332-q03","p335-q04","p336-q01","p336-q02"]);
+const VERIFIED_RASTER_COMPARISONS=new Set(["p282-q02","p284-q01","p284-q03","p295-q02","p301-q03","p303-q01","p316-q01","p317-q01","p317-q03","p332-q03","p335-q04","p336-q01","p336-q02","p336-q04","p336-q05","p352-q02","p353-q02","p360-q01","p365-q03","p367-q01","p368-q04","p370-q02","p370-q05","p371-q01","p120-q03","p124-q04","p127-q02","p128-q02","p128-q05","p129-q07","p130-q03","p130-q04","p130-q05","p130-q06","p130-q07","p131-q01","p131-q05","p132-q02","p133-q02","p133-q03","p134-q02","p134-q06","p137-q03","p140-q01","p141-q04","p144-q04","p146-q01","p147-q07","p149-q03","p149-q05"]);
 function hasVerifiedComparisonChoices(q){
   return isVerifiedComparison(q)||(!q.text&&!q.optLabels&&VERIFIED_RASTER_COMPARISONS.has(q.id));
 }
