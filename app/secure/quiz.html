@@ -635,11 +635,19 @@ async function startTrain(lessonId){
   newSession({mode:'train',sid:'l'+lessonId,title:'تدريب: '+L.name,items,timed:null});
 }
 const LEAKS_PAGES=[401,402,403,404,405,406,407,408,409,410,411,412,413];
-let leaksFlight=null;
+let leaksFlight=null,leaksScope=null;
 function leaksFailure(reason){
   stopTick();SESS=null;
-  const detail=reason==='missing'?'بعض أسئلة المحاولة السابقة غير متاحة الآن. لم يتغيّر تقدّمك المحفوظ.':'لم يكتمل تحميل الأسئلة. لم يتغيّر تقدّمك المحفوظ.';
-  view().innerHTML=header()+`<div class="menu"><div class="mbtn" style="cursor:default"><span>تعذّر تحميل أسئلة قسم «تسريبات»<small>${detail}</small></span></div><button class="mbtn gold" onclick="startLeaks()"><span>إعادة المحاولة<small>تحميل القسم من جديد</small></span></button><button class="mbtn" onclick="route('#home')"><span>العودة للقائمة الرئيسية<small>بدون فقدان أي تقدم محفوظ</small></span></button></div>`;
+  const messages={
+    'not-enabled':['قسم «التسريبات» غير مفعّل لهذا الحساب','تواصل مع المدرّس لتفعيل القسم، ثم افتحه من القائمة.'],
+    'access':['لا يمكن لهذا الحساب فتح «التسريبات» الآن','راجع المدرّس للتحقق من صلاحية القسم والأسئلة المتاحة.'],
+    'account':['تعذّر التحقق من صلاحية حسابك','تأكد من أن حسابك نشط وأنك مسجّل الدخول.'],
+    'missing':['بعض أسئلة المحاولة السابقة غير متاحة','لم يتغيّر تقدّمك المحفوظ. تواصل مع المدرّس لتراجع صلاحية الأسئلة.'],
+    'empty':['لا توجد أسئلة متاحة في «التسريبات» لهذا الحساب','راجع المدرّس لمعرفة الأسئلة المتاحة.']
+  };
+  const message=Object.hasOwn(messages,reason)?messages[reason]:['تعذّر تحميل أسئلة قسم «التسريبات»','تحقق من الاتصال ثم أعد المحاولة. لم يتغيّر تقدّمك المحفوظ.'];
+  const retry=!Object.hasOwn(messages,reason);
+  view().innerHTML=header()+`<div class="menu"><div class="mbtn" role="status" style="cursor:default"><span>${message[0]}<small>${message[1]}</small></span></div>${retry?'<button class="mbtn gold" onclick="startLeaks()"><span>إعادة المحاولة<small>تحميل القسم من جديد</small></span></button>':''}<button class="mbtn" onclick="route('#home')"><span>العودة للقائمة الرئيسية<small>بدون فقدان أي تقدم محفوظ</small></span></button></div>`;
 }
 async function loadLeaksPages(pages,refs=null){
   if(refs&&parent.QP.leaks){
@@ -667,13 +675,18 @@ async function startLeaks(){
   const job=(async()=>{
     const saved=!FORCE&&savedOf('leaks');FORCE=false;
     try{
+      if(parent.QP.leaksScope){
+        const scope=await parent.QP.leaksScope();
+        if(!live())return;
+        if(leaksScope!==scope){for(const page of LEAKS_PAGES)delete pageCache[page];leaksScope=scope;}
+      }
       if(saved)return await resume('leaks',pending);
       const pages=await loadLeaksPages(LEAKS_PAGES);
       if(!live())return;
       const items=pages.flatMap(d=>d.questions.map(q=>({page:d.page,q})));
-      if(!items.length)return leaksFailure();
+      if(!items.length)return leaksFailure('empty');
       newSession({mode:'train',sid:'leaks',title:'تسريبات',items:freshLeaksQuestions(items),timed:'q',perQ:60});
-    }catch(e){if(live())leaksFailure();}
+    }catch(e){if(live())leaksFailure(e?.code);}
   })();
   leaksFlight=job;
   try{return await job;}finally{if(leaksFlight===job)leaksFlight=null;}
@@ -747,7 +760,7 @@ async function resume(sid,pending){
   SESS.startQAt=Date.now();
   if(SESS.timed==='q'&&typeof lite.qrem==='number')SESS.startQAt=Date.now()-Math.max(0,(lite.perQ||60)-lite.qrem)*1000;
   startTick();renderQ();
-  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure();}else bailResume(lite.sid);}
+  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure(e?.code);}else bailResume(lite.sid);}
 }
 /* ---------- question rendering ---------- */
 function goQ(i){SESS.current=i;SESS.startQAt=Date.now();persistSess();renderQ();window.scrollTo(0,0);}
