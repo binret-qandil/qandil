@@ -432,8 +432,39 @@ function matchesReviewedLeak(q,m){
     q.answerSpec.option_index_1based===Number(m.correct)+1&&
     same(q.options,m.options)&&same(q.steps,m.steps)&&q.reason===m.reason&&!q.figure&&!q.optLabels&&!q.__sh;
 }
+// Fresh-only revision: keep the original answer key and answer references for older attempts.
+const BOOK177_PAGE=177,BOOK177_OLD='p177-q04',BOOK177_NEW='p177-q04-v2';
+const BOOK177_RECT=[48.15234375,377.625,546.90234375,445.125];
+function book177RasterMatches(src){
+  if(typeof src!=='string'||src.length!==17251)return false;
+  let fp=2166136261;
+  for(let i=0;i<src.length;i++)fp=Math.imul(fp^src.charCodeAt(i),16777619);
+  return (fp>>>0)===0x4f5d0080;
+}
+function correctedBook177(q){
+  const old=q.__sh?.spec||q.answerSpec;
+  if(q.id!==BOOK177_OLD||!q.verified||q.__ed||q.edited||q.steps?.length||q.text||q.figure||q.optLabels||q.readerImage||!book177RasterMatches(q.image)||
+    q.type!=='multiple_choice'||old?.type!=='multiple_choice'||old.option_index_1based!==4||
+    q.displayNumber!==25||q.readerWidth!==791||JSON.stringify(q.sourceRect)!==JSON.stringify(BOOK177_RECT))return null;
+  // Retain the lettering on the source raster for the revision. The legacy shuffle is untouched.
+  const fixed={...q,id:BOOK177_NEW,correct:'1',answerDisplay:'ب',answerSpec:{type:'multiple_choice',option_index_1based:2}};
+  delete fixed.__sh;
+  STEP_SOL[BOOK177_NEW]={s:['مجموع أجزاء النسبة: ٧ للرجال و٣ للنساء، أي ١٠ أجزاء.','قسمة ٦٠ على ١٠ تعطي ٦ أشخاص لكل جزء.','للرجال ٧ أجزاء، فيكون عددهم ٤٢.','الإجابة: ب (٤٢)']};
+  return fixed;
+}
+function freshBookletQuestions(items){
+  return items.map(it=>{
+    if(it.page!==BOOK177_PAGE||it.q.id!==BOOK177_OLD)return it;
+    const fixed=correctedBook177(it.q);
+    return fixed?{...it,q:fixed}:it;
+  });
+}
 function resolveSavedQuestions(page,questions,ids){
   const matches=questions.filter(q=>ids.includes(q.id));
+  if(page===BOOK177_PAGE&&ids.includes(BOOK177_NEW)&&!matches.some(q=>q.id===BOOK177_NEW)){
+    const original=questions.find(q=>q.id===BOOK177_OLD), fixed=original&&correctedBook177(original);
+    if(fixed)matches.push(fixed);
+  }
   if(page===Q160_PAGE&&ids.includes(Q160_NEW)&&questions.some(q=>q.id===Q160_LEGACY)&&!matches.some(q=>q.id===Q160_NEW))matches.push(correctedQ160());
   for(const r of LEAKS_CORRECTIONS)if(page===r.page&&ids.includes(r.item.id)&&questions.some(q=>q.id===r.source)&&!matches.some(q=>q.id===r.item.id))matches.push(makeRevisedLeak(r));
   return matches;
@@ -504,7 +535,7 @@ const arD=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/(
 function labeledPowers(text){
   return esc(text).replace(/([٠-٩0-9]+)\^([+−-]?[٠-٩0-9]+)/g,(_,b,e)=>powerHTML(b,e));
 }
-function corrHTML(q){if(hasVerifiedComparisonChoices(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return labeledPowers(correctText(q));}
+function corrHTML(q){if(q.id===BOOK177_NEW)return 'ب: ٤٢';if(hasVerifiedComparisonChoices(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return labeledPowers(correctText(q));}
 function fmtAns(q,a){
   if(a===null||a===undefined||a==='')return 'بلا إجابة';
   if(q.type==='multiple_choice')return q.optLabels?(q.optLabels[a]||String(a)):(letters[a]!==undefined?letters[a]:String(a));
@@ -655,14 +686,14 @@ async function startTest(lessonId,ti){
   const t=L.tests[ti];
   {const sd='t'+lessonId+'-'+ti;if(!FORCE&&savedOf(sd))return resume(sd);FORCE=false;}
   const items=await collect(t.pages);
-  newSession({mode:'test',sid:'t'+lessonId+'-'+ti,title:t.name+' — '+L.name,items,timed:'q',perQ:60});
+  newSession({mode:'test',sid:'t'+lessonId+'-'+ti,title:t.name+' — '+L.name,items:freshBookletQuestions(items),timed:'q',perQ:60});
 }
 async function startTrain(lessonId){
   view().innerHTML='<div class="spin">جارٍ تجهيز التدريب…</div>';
   const L=TOPICS.lessons.find(x=>x.id===lessonId);
   {const sd='l'+lessonId;if(!FORCE&&savedOf(sd))return resume(sd);FORCE=false;}
   const items=await collect(L.trainPages);
-  newSession({mode:'train',sid:'l'+lessonId,title:'تدريب: '+L.name,items,timed:null});
+  newSession({mode:'train',sid:'l'+lessonId,title:'تدريب: '+L.name,items:freshBookletQuestions(items),timed:null});
 }
 const LEAKS_PAGES=[401,402,403,404,405,406,407,408,409,410,411,412,413];
 let leaksFlight=null,leaksScope=null;
@@ -732,7 +763,7 @@ async function startMock(){
     let d;try{d=await loadPage(p);}catch(e){continue;}
     if(d.questions.length)picked.push({page:p,q:d.questions[Math.floor(Math.random()*d.questions.length)]});
   }
-  newSession({mode:'mock',sid:'mock',title:'اختبار تجريبي شامل',items:picked,timed:'total',totalSec:25*60});
+  newSession({mode:'mock',sid:'mock',title:'اختبار تجريبي شامل',items:freshBookletQuestions(picked),timed:'total',totalSec:25*60});
 }
 async function startWrongs(){
   const w=Object.keys(store.get().wrongs||{});
@@ -779,7 +810,7 @@ async function resume(sid,pending){
     for(const d of pages)for(const q of resolveSavedQuestions(d.page,d.questions,byPage[d.page]))items.push({page:d.page,q});
     if(items.length!==lite.refs.length)return leaksFailure('missing');
   }else for(const p of Object.keys(byPage)){let d;try{d=await Promise.race([loadPage(Number(p)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('rsv-to')),8000))]);}catch(e){continue;}for(const q of resolveSavedQuestions(Number(p),d.questions,byPage[p]))items.push({page:Number(p),q});}
-  if(lite.refs.some(r=>isVersionedLeak(r.id))&&items.length!==lite.refs.length)return loadFail(lite.title);
+  if(lite.refs.some(r=>isVersionedLeak(r.id)||r.id===BOOK177_NEW)&&items.length!==lite.refs.length)return loadFail(lite.title);
   if(!items.length)return lite.sid==='leaks'?leaksFailure('missing'):bailResume(lite.sid);
   if(lite.mode==='wrongs'){const W=store.get().wrongs||{};items.forEach(it=>{it.wrec=normW(W[it.page+'|'+it.q.id]||null);});}
   const order=lite.refs.map(r=>r.page+'|'+r.id);
@@ -790,7 +821,7 @@ async function resume(sid,pending){
   SESS.startQAt=Date.now();
   if(SESS.timed==='q'&&typeof lite.qrem==='number')SESS.startQAt=Date.now()-Math.max(0,(lite.perQ||60)-lite.qrem)*1000;
   startTick();renderQ();
-  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure(e?.code);}else bailResume(lite.sid);}
+  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure(e?.code);}else if(lite.refs?.some(r=>r.id===BOOK177_NEW))loadFail(lite.title);else bailResume(lite.sid);}
 }
 /* ---------- question rendering ---------- */
 function goQ(i){SESS.current=i;SESS.startQAt=Date.now();persistSess();renderQ();window.scrollTo(0,0);}
@@ -836,7 +867,7 @@ function renderQ(){
   view().innerHTML=barHTML(SESS.title,!!SESS.timed)+`
   <div class="prog"><i style="width:${Math.round((i)/n*100)}%"></i></div>
   <div class="qcard">
-    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return !isVersionedLeak(q.id)&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
+    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return q.id!==BOOK177_NEW&&!isVersionedLeak(q.id)&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
     ${q.text?`<div class="qtxt"><bdi>${stepHTML(q.text).replace(/\n/g,'<br>')}</bdi></div>${q.figure?`<div class="qimg"><img class="${isVerifiedComparison(q)?'reviewed-figure':''}" src="${q.figure}" data-q="${q.id}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${(isVerifiedComparison(q)?[]:(q.options||[])).map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img src="${q.readerImage||q.image}" data-q="${q.id}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير </div></div>`}
     ${it.wrec?`<div class="wrec">إجابتك الخاطئة: <b>${esc(fmtAns(q,fromCanon(q,it.wrec.a)))}</b>${it.wrec.corrected?' · <span class="wok">صحّحتها ✅</span>':''}</div>`:''}
     ${input}
@@ -930,7 +961,7 @@ async function startModel(n){
   const got={};
   const pgs=Object.keys(by);const dd=await Promise.all(pgs.map(pg=>loadPage(Number(pg))));pgs.forEach((pg,i)=>{for(const q of dd[i].questions)if(by[pg].includes(q.id))got[q.id]={page:Number(pg),q};});
   const items=refs.map(r=>got[r.id]).filter(Boolean);
-  newSession({mode:'test',sid:modelSid(n),title:'نموذج الاختبار '+ar(n),items,timed:'q',perQ:60});
+  newSession({mode:'test',sid:modelSid(n),title:'نموذج الاختبار '+ar(n),items:freshBookletQuestions(items),timed:'q',perQ:60});
 }
 /* ---------- router ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#qedit');if(b){try{if(parent.QP.owner&&parent.QP.owner())parent.location.hash='#/admin/qs/'+b.dataset.id}catch(x){}}});
