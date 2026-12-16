@@ -75,7 +75,7 @@ h2.sec{color:#fff;font-size:20px;margin:22px 0 10px}
 .feedback.bad{background:#f6dcda;border:1.5px solid var(--bad)}
 .why{background:var(--paper);border:1.5px dashed var(--gold);border-radius:12px;padding:12px;margin-top:10px;font-size:15px}
 .why b{color:var(--navy)}
-.why .steps{list-style-type:arabic-indic;direction:rtl;margin:8px 0 0;padding-right:22px;padding-left:0;line-height:1.9;overflow-wrap:anywhere}.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.fr .n{border-bottom:1px solid #000;padding:0 3px}.fr .d{padding:.12em 3px 0}.fr .d:has(.ex){padding-top:.45em}.ex{font-size:.65em;position:relative;top:-.7em;margin:0 1px 0 2px}.mix{display:inline-flex;direction:ltr;align-items:center;gap:2px;margin:0 3px}.rad{margin:0 4px;display:inline-flex;align-items:stretch;direction:rtl;vertical-align:middle}.sg{flex:none;width:.7em;min-height:1.2em;overflow:visible;margin-left:-1px}.vn{border-top:1.6px solid currentColor;padding:.12em 3px 0;margin-right:-1px;direction:rtl;display:inline-flex;align-items:center;gap:.25em}.cub{font-size:.55em;position:relative;top:-.6em;left:.85em;margin-left:-.85em;align-self:flex-start}
+.why .steps{list-style-type:arabic-indic;direction:rtl;margin:8px 0 0;padding-right:22px;padding-left:0;line-height:1.9;overflow-wrap:anywhere}.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 3px}.fr .n{border-bottom:1px solid #000;padding:0 3px}.fr .d{padding:.12em 3px 0}.fr .d:has(.ex){padding-top:.45em}.ex{font-size:.65em;position:relative;top:-.7em;margin:0 1px 0 2px}.pow{display:inline-flex;direction:ltr;unicode-bidi:isolate;align-items:baseline;white-space:nowrap;vertical-align:baseline}.pow-base{direction:rtl;unicode-bidi:isolate}.pow-exp{direction:rtl;unicode-bidi:isolate;align-self:flex-start;position:relative;top:-.32em;font-size:.64em;line-height:1;margin-right:.12em}.mix{display:inline-flex;direction:ltr;align-items:center;gap:2px;margin:0 3px}.rad{margin:0 4px;display:inline-flex;align-items:stretch;direction:rtl;vertical-align:middle}.sg{flex:none;width:.7em;min-height:1.2em;overflow:visible;margin-left:-1px}.vn{border-top:1.6px solid currentColor;padding:.12em 3px 0;margin-right:-1px;direction:rtl;display:inline-flex;align-items:center;gap:.25em}.cub{font-size:.55em;position:relative;top:-.6em;left:.85em;margin-left:-.85em;align-self:flex-start}
 .why .steps li{margin-bottom:4px}
 .why .r{direction:rtl;margin-top:6px;line-height:1.9}
 .prog{height:8px;background:#dfe6ec;border-radius:6px;overflow:hidden;margin-top:10px}
@@ -289,19 +289,74 @@ const CORRECTED_Q=new Set(["p170-q02", "p154-q06", "p162-q01", "p165-q03", "p170
 const COMP_Q={"p282-q02": "", "p283-q04": "", "p283-q05": "", "p284-q01": "", "p284-q03": "", "p286-q03": "", "p289-q01": "", "p291-q01": "", "p291-q02": "", "p294-q01": "", "p294-q02": "", "p295-q02": "", "p301-q01": "", "p301-q03": "", "p303-q01": "", "p307-q02": "", "p308-q01": "", "p352-q02": "", "p353-q02": "", "p360-q01": "", "p364-q05": "", "p365-q03": "", "p365-q05": "", "p367-q01": "المعطيات غير كافية", "p367-q02": "المعطيات غير كافية", "p367-q05": "المعطيات غير كافية", "p367-q06": "المعطيات غير كافية", "p368-q04": "", "p369-q02": "", "p370-q02": "المعلومات غير كافية", "p370-q05": "المعلومات غير كافية", "p371-q01": "", "p316-q01": "", "p317-q03": "", "p332-q03": "", "p335-q03": "", "p335-q04": "", "p336-q01": "المعلومات غير كافية", "p336-q02": "المعلومات غير كافية", "p336-q03": "المعلومات غير كافية", "p336-q04": "المعلومات غير كافية", "p336-q05": "المعلومات غير كافية", "p317-q01": "", "p341-q02": "", "p119-q01": "", "p119-q04": "", "p119-q06": "", "p120-q01": "", "p120-q03": "", "p120-q04": "", "p121-q05": "", "p121-q06": "", "p122-q01": "", "p124-q04": "", "p124-q05": "", "p127-q02": "", "p128-q02": "", "p128-q05": "", "p129-q07": "", "p130-q03": "", "p130-q04": "", "p130-q05": "", "p130-q06": "", "p130-q07": "", "p131-q03": "", "p132-q02": "", "p133-q02": "", "p133-q03": "", "p134-q02": "", "p134-q06": "", "p136-q04": "", "p136-q05": "", "p137-q01": "", "p137-q02": "", "p138-q02": "", "p140-q01": "", "p141-q04": "", "p144-q04": "", "p146-q01": "", "p147-q01": "", "p147-q07": "", "p149-q02": "", "p149-q03": "", "p149-q05": "", "p121-q01": "", "p131-q01": "", "p131-q05": "", "p137-q03": ""};
 const COMP_TXT=["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعلومات غير كافية"];
 Object.assign(STEP_SOL,{"p279-q02": {"s": ["المثلث الصغير في الأعلى زاويتاه ٦٠{deg} و٦٠{deg} فهو متساوي الأضلاع وضلعه ٢ سم", "عرض المستطيل = قاعدة هذا المثلث = ٢ سم، والعدد ٥ سم مكتوب بجانب الضلع الرأسي فهو ارتفاع المستطيل", "مساحة المستطيل = ٢ × ٥ = ١٠", "الإجابة: ج"]}, "p315-q01": {"s": ["القطر ٢√٢ فنصف القطر = √٢، وهو وتر كل مثلث مظلل", "القطعتان المائلتان تكوّنان قطرًا واحدًا يمر بالمركز، والزاويتان المتقابلتان بالرأس متساويتان، فالمثلثان متطابقان", "الزاوية ١٣٥{deg} تعطي زاوية ٤٥{deg} عند المركز والمثلث قائم، فهو متساوي الساقين وساقه = ١", "مساحة المثلث الواحد = ½ × ١ × ١ = ½، وللمثلثين ½ + ½ = ١", "الإجابة: أ"]}, "p315-q02": {"s": ["نصف القطر ١ فمساحة الدائرة = ط × ١ × ١ = ط", "المظلل في الشكل هو الجزءان الغامقان في الأعلى مع النصف الأصفر السفلي، أي كل الدائرة ما عدا المثلث الأبيض", "المثلث قاعدته القطر = ٢ وارتفاعه ١ فمساحته = ½ × ٢ × ١ = ١", "المظلل = الدائرة − المثلث = ط − ١", "الإجابة: أ"]}, "p320-q01": {"s": ["ضلع المربع ٢٠ سم فنصف قطر نصف الدائرة = ١٠ سم", "مساحة نصف الدائرة = ½ × ٣٫١٤ × ١٠ × ١٠ = ١٥٧ تقريبًا (ط = ٣٫١٤)", "مساحة المثلث = ½ × ٢٠ × ١٠ = ١٠٠، فالمظلل = ١٥٧ − ١٠٠ = ٥٧", "الإجابة: أ"]}, "p320-q02": {"s": ["من الشكل نصف قطر نصف الدائرة الكبيرة = ٨ سم", "الدائرة الصغيرة تمس القاعدة والقوس فقطرها = ٨ سم ونصف قطرها = ٤ سم", "مساحة الدائرة الصغيرة = ط × ٤ × ٤ = ١٦ ط", "الإجابة: ج"]}, "p321-q01": {"s": ["نصف قطر نصف الدائرة الكبيرة = ٨ سم فمساحتها = ½ × ط × ٨ × ٨ = ٣٢ ط", "الدائرة الصغيرة تمس القاعدة والقوس فقطرها ٨ ونصف قطرها ٤ ومساحتها ١٦ ط", "المظلل = ٣٢ ط − ١٦ ط = ١٦ ط", "الإجابة: ج"]}, "p321-q02": {"s": ["المظلل = قطاع ربع دائرة نصف قطرها ٦ − المثلث القائم الذي ساقاه ٦ و٦", "مساحة ربع الدائرة = ¼ × ط × ٦ × ٦ = ٩ ط", "مساحة المثلث = ½ × ٦ × ٦ = ١٨ فالمظلل = ٩ ط − ١٨", "الإجابة: أ"]}, "p328-q01": {"s": ["الدوائر الأربع متطابقة وتمس أضلاع المربع الكبير، فنصف قطر كل منها = ١٠ ÷ ٤ = ٢٫٥", "رؤوس المربع الصغير عند مراكز الدوائر، فضلعه = ٧٫٥ − ٢٫٥ = ٥", "مساحة المربع الصغير = ٥ × ٥ = ٢٥", "الإجابة: ج"]}, "p330-q01": {"s": ["الدائرتان الداخليتان تمسان بعضهما وتمسان الكبيرة على قطر واحد، ونصفا قطريهما ١ و٢", "قطر الدائرة الكبيرة = ٢ × ١ + ٢ × ٢ = ٦ فنصف قطرها = ٣", "مساحة الدائرة الكبيرة = ط × ٣ × ٣ = ٩ ط", "الإجابة: ج"]}, "p330-q02": {"s": ["نصف قطر الدائرة م = ١ ونصف قطر الدائرة الكبيرة = ٣ (كما في السؤال السابق)", "نسبة المساحتين = ١² : ٣² = ١ : ٩", "الإجابة: ب"]}, "p334-q02": {"s": ["نصف القطر ٣ فمساحة الدائرة = ط × ٣ × ٣ = ٩ ط", "الجزء غير المظلل قطاع زاويته ٦٠{deg} أي ٦٠ ÷ ٣٦٠ = {frac:١|٦} من الدائرة", "المظلل = {frac:٥|٦} × ٩ ط = {frac:١٥|٢} ط", "الإجابة: د"]}, "p338-q02": {"s": ["العمود من المركز على الوتر ينصفه، ونصف القطر ٥ والبعد عن المركز ٣", "نصف الوتر = {sqrt:٢٥ − ٩} = {sqrt:١٦} = ٤", "الوتر أب = ٢ × ٤ = ٨", "الإجابة: ب"]}, "p339-q02": {"s": ["الدائرة متماثلة حول المحور الرأسي، وكل شريط أفقي مظلل في أحد النصفين وأبيض في النصف الآخر", "فمساحة المظلل في كل شريط تساوي مساحة الأبيض فيه", "إذن نسبة المظلل = {frac:١|٢}", "الإجابة: أ"]}, "p344-q01": {"s": ["المستقيمان المرسومان بسهمين متوازيان، والزاوية ١٥٠{deg} عند الأول بجهة اليسار", "س هي الزاوية المقابلة بالرأس للزاوية المناظرة للزاوية ١٥٠{deg} عند المستقيم الثاني", "الزاويتان المقابلتان بالرأس متساويتان، إذن س = ١٥٠", "الإجابة: ب"]}, "p359-q01": {"s": ["الزوايا ص + ٩٠{deg} + ص على مستقيم = ١٨٠{deg} فـ ٢ص = ٩٠{deg} وص = ٤٥{deg}", "س تناظر ص مع المستقيمين المتوازيين فهي مثلها = ٤٥{deg}", "س + ص = ٤٥{deg} + ٤٥{deg} = ٩٠{deg}", "الإجابة: أ"]}, "p345-q01": {"s": ["الزاوية ١ تناظر الزاوية الواقعة فوق المستقيم السفلي يمين القاطع، وهي تكمل الزاوية ٢ على مستقيم", "إذن قياس زاوية ١ + قياس زاوية ٢ = ١٨٠{deg}", "القيمة الأولى = ١٨٠ والقيمة الثانية = ١٨٠ فالقيمتان متساويتان", "الإجابة: ج"]}, "p346-q01": {"s": ["س وص كلتاهما فوق مستقيم متوازٍ وإلى يمين القاطع المائل", "فهما زاويتان متناظرتان بين مستقيمين متوازيين", "إذن س = ص والقيمتان متساويتان", "الإجابة: ج"]}, "p346-q02": {"s": ["س فوق المستقيم العلوي وإلى يمين القاطع المائل، وص تحت المستقيم السفلي وإلى يمينه", "هما زاويتان خارجيتان في جهة واحدة، فمجموعهما ١٨٠{deg} فقط", "لا توجد قيمة تحدد أيهما أكبر، فالمعطيات غير كافية", "الإجابة: د"]}});const HAS_SOLUTION=q=>!!STEP_SOL[q.id];
+function powerHTML(base,exponent){
+  return '<span class="pow" dir="ltr"><span class="pow-exp">'+exponent+'</span><span class="pow-base" dir="rtl">'+base+'</span></span>';
+}
+function bindPowers(input){
+  const supers='⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺';
+  const plain='٠١٢٣٤٥٦٧٨٩−+';
+  const t=input.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,m=>'{^'+Array.from(m,c=>plain[supers.indexOf(c)]).join('')+'}').replace(/(^|[^{])\^([+−-]?[٠-٩0-9]+)/g,'$1{^$2}');
+  // Source notation permits a prefix marker or an adjacent postfix marker.
+  // Keep each base and its exponent in one bidi-isolated pair, including nested powers.
+  const bracket={ '(':')', '[':']', '{':'}' };
+  const atom=/^[٠-٩0-9]+(?:[٫.][٠-٩0-9]+)?|^[\p{L}]+/u;
+  function closing(start,end){
+    const stack=[bracket[t[start]]];
+    for(let p=start+1;p<end;p++){
+      if(t[p]===stack[stack.length-1]){stack.pop();if(!stack.length)return p;}
+      else if(bracket[t[p]])stack.push(bracket[t[p]]);
+    }
+    return -1;
+  }
+  function baseAt(i,end,depth){
+    if(i>=end)return null;
+    if(bracket[t[i]]&&!t.startsWith('{^',i)){
+      const j=closing(i,end);
+      if(j!==-1){
+        const first=t[i],inside=read(i+1,j,depth+1);
+        return {end:j+1,text:first+inside+t[j]};
+      }
+    }
+    const m=t.slice(i,end).match(atom);
+    return m?{end:i+m[0].length,text:m[0]}:null;
+  }
+  function read(start,end,depth){
+    if(depth>16)return t.slice(start,end);
+    const parts=[];
+    for(let i=start;i<end;){
+      if(t.startsWith('{^',i)){
+        const j=closing(i,end);
+        if(j!==-1){
+          const exponent=read(i+2,j,depth+1),prev=parts[parts.length-1];
+          if(prev?.base){prev.text='{pow:'+prev.text+'|'+exponent+'}';i=j+1;continue;}
+          let next=j+1;
+          while(next<end&&(t[next]===' '||t[next]==='\u00a0'))next++;
+          const following=baseAt(next,end,depth);
+          if(following){parts.push({base:true,text:'{pow:'+following.text+'|'+exponent+'}'});i=following.end;continue;}
+          parts.push({base:false,text:t.slice(i,j+1)});i=j+1;continue;
+        }
+      }
+      const next=baseAt(i,end,depth);
+      if(next){parts.push({base:true,text:next.text});i=next.end;}
+      else{parts.push({base:false,text:t[i]});i++;}
+    }
+    return parts.map(p=>p.text).join('');
+  }
+  return read(0,t.length,0);
+}
 function stepHTML(t){
   t=esc(t);
   t='\u200F'+t;
   t=t.replace(/√\(([^()]*)\)/g,'{sqrt:$1}');
   t=t.replace(/√([٠-٩]+(?:٫[٠-٩]+)?)/g,'{sqrt:$1}');
-  /* exponent written before its base: attach it after the base so RTL shows it at the upper left */
-  t=t.replace(/(^|[\s(،{|=+−×÷:\u200F])\{\^([^{}]*)\}(\((?:[^(){}]|\{[a-z]+:[^{}]*\})*\)|\{[a-z]+:[^{}]*\}|[^\s+\-−×÷=<>(){}،,:|]+)/g,(m,a,e,b)=>b.charAt(0)==='('?a+'\u2067'+b+'{^'+e+'}\u2069':a+b+'{^'+e+'}');
+  t=bindPowers(t);
   const SG='<svg class="sg" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M10 14 L8 12 L5 19.2 L0.4 0.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke"/></svg>';
   t=t.replace(/\((?:[^(){}]|\{[a-z]+:(?:[^{}]|\{[^{}]*\})*\})*\{frac:(?:[^{}]|\{[^{}]*\})*\}(?:[^(){}]|\{[a-z]+:(?:[^{}]|\{[^{}]*\})*\})*\)/g,m=>'\x01'+m+'\x02');
   t=t.replace(/∛\(([^()]*)\)/g,'{sqrt3:$1}');
-  const re=/\{(\^|sqrt:|sqrt3:|frac:|mix:)([^{}]*)\}/;
+  const re=/\{(\^|pow:|sqrt:|sqrt3:|frac:|mix:)([^{}]*)\}/;
   for(let k=0;k<12&&re.test(t);k++){
     t=t.replace(new RegExp(re.source,'g'),(m,kind,a)=>{
+      if(kind==='pow:'){const cut=a.lastIndexOf('|');return cut<0?a:powerHTML(a.slice(0,cut),a.slice(cut+1));}
       if(kind==='^')return '<span class="ex">'+a+'</span>';
       if(kind==='sqrt:')return '<span class="rad">'+SG+'<span class="vn">'+a+'</span></span>';
       if(kind==='sqrt3:')return '<span class="rad"><span class="cub">٣</span>'+SG+'<span class="vn">'+a+'</span></span>';
@@ -333,10 +388,10 @@ function fmtReason(r){
     t=t.replace(/\bsqrt\s*\(([^)]*)\)/g,'√($1)');
     t=t.replace(/\bsqrt\s*(\d+(?:\.\d+)?)/g,'√$1');
     t=t.replace(/-&gt;/g,' ← ');
-    t=t.replace(/\*/g,'×').replace(/\^2/g,'²').replace(/\^3/g,'³');
+    t=t.replace(/\*/g,'×');
     t=t.replace(/[a-zA-Z]{2,}/g,w=>RE_WORDS[w.toLowerCase()]||w);
     t=t.replace(/\d+(\.\d+)?/g,m=>ar(m).replace(/\./g,'٫'));
-    return SQFIX(t);
+    return SQFIX(t.replace(/([٠-٩]+|[\p{L}]+)\^([+−-]?[٠-٩]+)/gu,(_,b,e)=>powerHTML(b,e)));
   }).join('<br>');
 }
 const SUPPORTED=['multiple_choice','number','ratio','percentage','symbolic','choice_set','boolean','prime_factorization','quotient_remainder','equation_analysis'];
@@ -410,7 +465,10 @@ const store={
 };
 function normW(v){return (v&&typeof v==='object')?v:{a:null,t:(typeof v==='number'?v:Date.now()),first:(typeof v==='number'?v:Date.now()),corrected:false};}
 const arD=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/(?<=[٠-٩])\.(?=[٠-٩])/g,'٫');
-function corrHTML(q){if(isVerifiedComparison(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return esc(correctText(q)).replace(/([٠-٩]+)\^(−?-?[٠-٩]+)/g,'$1<sup>$2</sup>');}
+function labeledPowers(text){
+  return esc(text).replace(/([٠-٩0-9]+)\^([+−-]?[٠-٩0-9]+)/g,(_,b,e)=>powerHTML(b,e));
+}
+function corrHTML(q){if(isVerifiedComparison(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return labeledPowers(correctText(q));}
 function fmtAns(q,a){
   if(a===null||a===undefined||a==='')return 'بلا إجابة';
   if(q.type==='multiple_choice')return q.optLabels?(q.optLabels[a]||String(a)):(letters[a]!==undefined?letters[a]:String(a));
@@ -774,7 +832,7 @@ function finish(){
   for(const r of rows){
     h+=`<div class="card review-item"><div class="st ${r.ok?'ok':'bad'}">${r.ok?'✅':'❌'} سؤال ${ar(r.i+1)} — صفحة ${ar(r.it.page)}</div>
     ${r.it.q.id===Q160_NEW||isVerifiedComparison(r.it.q)?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text).replace(/\n/g,'<br>')}</bdi></div>${r.it.q.figure?`<div class="qimg"><img class="reviewed-figure" src="${r.it.q.figure}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
-    <div class="ans">إجابتك: <b>${esc(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${corrHTML(r.it.q)}</b></div>
+    <div class="ans">إجابتك: <b>${labeledPowers(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${corrHTML(r.it.q)}</b></div>
     ${whyBox(r.it.q)}
     </div>`;
   }
