@@ -436,10 +436,10 @@ function matchesReviewedLeak(q,m){
 const BOOK177_PAGE=177,BOOK177_OLD='p177-q04',BOOK177_NEW='p177-q04-v2';
 const BOOK177_RECT=[48.15234375,377.625,546.90234375,445.125];
 function book177RasterMatches(src){
-  if(typeof src!=='string'||src.length!==17251)return false;
+  if(typeof src!=='string'||src.length!==16287)return false;
   let fp=2166136261;
   for(let i=0;i<src.length;i++)fp=Math.imul(fp^src.charCodeAt(i),16777619);
-  return (fp>>>0)===0x4f5d0080;
+  return (fp>>>0)===0x846521b6;
 }
 function correctedBook177(q){
   const old=q.__sh?.spec||q.answerSpec;
