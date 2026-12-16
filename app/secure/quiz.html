@@ -408,13 +408,43 @@ function correctedQ160(){
     options:['٢٢٥','٢٤٥','٢٦٠','٢٨٥'],correct:'2',answerDisplay:'ج',
     answerSpec:{type:'multiple_choice',option_index_1based:3},steps:Q160_STEPS};
 }
+// New attempts get a corrected version only when the authorized source still matches the reviewed record.
+const LEAKS_CORRECTIONS=[{"page":411,"source":"p411-q03","snapshot":{"text":"ن+ن=ن×ن={^ن}ن، ن؟","options":["١","٢","٣","٤"],"steps":["٢+٢=٢×٢={^٢}٢=٤"],"correct":"3","reason":"٢+٢=٢×٢={^٢}٢=٤"},"item":{"id":"p411-q03-v2","type":"multiple_choice","verified":true,"text":"ن+ن=ن×ن={^ن}ن، ن؟","options":["١","٢","٣","٤"],"correct":"1","answerDisplay":"ب","answerSpec":{"type":"multiple_choice","option_index_1based":2},"steps":["من ن + ن = ن × ن نحصل على ن × (ن − ٢) = ٠.","ن = ٢ يحقق المساويات: ٢ + ٢ = ٢ × ٢ = {^٢}٢ = ٤.","الإجابة من الخيارات: ن = ٢."]}},{"page":412,"source":"p412-q25","snapshot":{"text":"قارن بين: القيمة الأولى ١ ، القيمة الثانية {^١-}(٤٠٫١)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"steps":["{^١-}(٤٠٫١) = {frac:١|٤٠٫١} أصغر من ١","القيمة الثانية أكبر."],"correct":"1","reason":"{^١-}(٤٠٫١) = {frac:١|٤٠٫١} أصغر من ١ القيمة الثانية أكبر."},"item":{"id":"p412-q25-v2","type":"multiple_choice","verified":true,"text":"قارن بين: القيمة الأولى ١ ، القيمة الثانية {^١-}(٤٠٫١)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"correct":"0","answerDisplay":"أ","answerSpec":{"type":"multiple_choice","option_index_1based":1},"steps":["القيمة الأولى تساوي ١.","القيمة الثانية: {^١-}(٤٠٫١) = {frac:١|٤٠٫١}، وهي أصغر من ١.","إذن القيمة الأولى أكبر."]}},{"page":413,"source":"p413-q21","snapshot":{"text":"قارن بين: القيمة الأولى (٢×٢)+١ ، القيمة الثانية ٣×(٤÷٢)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"steps":["٥  =  ٥","القيمتان متساويتان."],"correct":"2","reason":"٥  =  ٥ القيمتان متساويتان."},"item":{"id":"p413-q21-v2","type":"multiple_choice","verified":true,"text":"قارن بين: القيمة الأولى (٢×٢)+١ ، القيمة الثانية ٣×(٤÷٢)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"correct":"1","answerDisplay":"ب","answerSpec":{"type":"multiple_choice","option_index_1based":2},"steps":["القيمة الأولى: (٢ × ٢) + ١ = ٥.","القيمة الثانية: ٣ × (٤ ÷ ٢) = ٣ × ٢ = ٦.","إذن القيمة الثانية أكبر."]}}];
+// This exact source does not specify what the third share is a fraction of.
+const HELD_LEAK_QUESTION={"page":412,"source":"p412-q11","snapshot":{"text":"وزع على ٣ اخوات: ربع المبلغ ونصفه ومثله، النسبة من ماله؟","options":["٥٠٪","٦٢٫٥٪","٧٥٪","٢٥٪"],"steps":["{frac:٥|٨}=٦٢٫٥٪"],"correct":"1","reason":"{frac:٥|٨}=٦٢٫٥٪"}};
+const LEAKS_NEW_IDS=new Set(LEAKS_CORRECTIONS.map(r=>r.item.id));
+function isVersionedLeak(id){return id===Q160_NEW||LEAKS_NEW_IDS.has(id);}
+function leakSourceIds(page,ids){
+  const sourceIds=new Set(ids);
+  if(page===Q160_PAGE&&sourceIds.has(Q160_NEW))sourceIds.add(Q160_LEGACY);
+  for(const r of LEAKS_CORRECTIONS)if(page===r.page&&sourceIds.has(r.item.id))sourceIds.add(r.source);
+  return [...sourceIds];
+}
+function makeRevisedLeak(rule){
+  const q=JSON.parse(JSON.stringify(rule.item));
+  STEP_SOL[q.id]={s:q.steps};
+  return q;
+}
+function matchesReviewedLeak(q,m){
+  const same=(a,b)=>Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+  return !q.__ed&&q.verified&&q.type==='multiple_choice'&&q.text===m.text&&
+    String(q.correct)===m.correct&&q.answerSpec?.type==='multiple_choice'&&
+    q.answerSpec.option_index_1based===Number(m.correct)+1&&
+    same(q.options,m.options)&&same(q.steps,m.steps)&&q.reason===m.reason&&!q.figure&&!q.optLabels&&!q.__sh;
+}
 function resolveSavedQuestions(page,questions,ids){
   const matches=questions.filter(q=>ids.includes(q.id));
   if(page===Q160_PAGE&&ids.includes(Q160_NEW)&&questions.some(q=>q.id===Q160_LEGACY)&&!matches.some(q=>q.id===Q160_NEW))matches.push(correctedQ160());
+  for(const r of LEAKS_CORRECTIONS)if(page===r.page&&ids.includes(r.item.id)&&questions.some(q=>q.id===r.source)&&!matches.some(q=>q.id===r.item.id))matches.push(makeRevisedLeak(r));
   return matches;
 }
 function freshLeaksQuestions(items){
-  return items.map(it=>it.page===Q160_PAGE&&it.q.id===Q160_LEGACY?{...it,q:correctedQ160()}:it);
+  const held=HELD_LEAK_QUESTION;
+  return items.filter(it=>!(it.page===held.page&&it.q.id===held.source&&matchesReviewedLeak(it.q,held.snapshot))).map(it=>{
+    if(it.page===Q160_PAGE&&it.q.id===Q160_LEGACY)return {...it,q:correctedQ160()};
+    const rule=LEAKS_CORRECTIONS.find(r=>it.page===r.page&&it.q.id===r.source);
+    return rule&&matchesReviewedLeak(it.q,rule.snapshot)?{...it,q:makeRevisedLeak(rule)}:it;
+  });
 }
 async function loadPage(n){
   if(pageCache[n])return pageCache[n];
@@ -683,9 +713,9 @@ async function startLeaks(){
       if(saved)return await resume('leaks',pending);
       const pages=await loadLeaksPages(LEAKS_PAGES);
       if(!live())return;
-      const items=pages.flatMap(d=>d.questions.map(q=>({page:d.page,q})));
+      const items=freshLeaksQuestions(pages.flatMap(d=>d.questions.map(q=>({page:d.page,q}))));
       if(!items.length)return leaksFailure('empty');
-      newSession({mode:'train',sid:'leaks',title:'تسريبات',items:freshLeaksQuestions(items),timed:'q',perQ:60});
+      newSession({mode:'train',sid:'leaks',title:'تسريبات',items,timed:'q',perQ:60});
     }catch(e){if(live())leaksFailure(e?.code);}
   })();
   leaksFlight=job;
@@ -743,13 +773,13 @@ async function resume(sid,pending){
   if(lite.sid==='leaks'){
     // Older sessions can contain the app's synthetic updated question ID.
     // Its source ID is looked up through the same authorization checks.
-    const refs=Object.fromEntries(Object.entries(byPage).map(([p,ids])=>[p,Number(p)===Q160_PAGE&&ids.includes(Q160_NEW)?[...ids,Q160_LEGACY]:ids]));
+    const refs=Object.fromEntries(Object.entries(byPage).map(([p,ids])=>[p,leakSourceIds(Number(p),ids)]));
     const pages=await loadLeaksPages(Object.keys(byPage).map(Number),refs);
     if(!pending.isConnected)return;
     for(const d of pages)for(const q of resolveSavedQuestions(d.page,d.questions,byPage[d.page]))items.push({page:d.page,q});
     if(items.length!==lite.refs.length)return leaksFailure('missing');
   }else for(const p of Object.keys(byPage)){let d;try{d=await Promise.race([loadPage(Number(p)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('rsv-to')),8000))]);}catch(e){continue;}for(const q of resolveSavedQuestions(Number(p),d.questions,byPage[p]))items.push({page:Number(p),q});}
-  if(lite.refs.some(r=>r.id===Q160_NEW)&&items.length!==lite.refs.length)return loadFail(lite.title);
+  if(lite.refs.some(r=>isVersionedLeak(r.id))&&items.length!==lite.refs.length)return loadFail(lite.title);
   if(!items.length)return lite.sid==='leaks'?leaksFailure('missing'):bailResume(lite.sid);
   if(lite.mode==='wrongs'){const W=store.get().wrongs||{};items.forEach(it=>{it.wrec=normW(W[it.page+'|'+it.q.id]||null);});}
   const order=lite.refs.map(r=>r.page+'|'+r.id);
@@ -806,7 +836,7 @@ function renderQ(){
   view().innerHTML=barHTML(SESS.title,!!SESS.timed)+`
   <div class="prog"><i style="width:${Math.round((i)/n*100)}%"></i></div>
   <div class="qcard">
-    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return q.id!==Q160_NEW&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
+    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return !isVersionedLeak(q.id)&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
     ${q.text?`<div class="qtxt"><bdi>${stepHTML(q.text).replace(/\n/g,'<br>')}</bdi></div>${q.figure?`<div class="qimg"><img class="${isVerifiedComparison(q)?'reviewed-figure':''}" src="${q.figure}" data-q="${q.id}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${(isVerifiedComparison(q)?[]:(q.options||[])).map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img src="${q.readerImage||q.image}" data-q="${q.id}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير </div></div>`}
     ${it.wrec?`<div class="wrec">إجابتك الخاطئة: <b>${esc(fmtAns(q,fromCanon(q,it.wrec.a)))}</b>${it.wrec.corrected?' · <span class="wok">صحّحتها ✅</span>':''}</div>`:''}
     ${input}
@@ -868,7 +898,7 @@ function finish(){
   h+='<h2 class="sec">مراجعة الأسئلة</h2>';
   for(const r of rows){
     h+=`<div class="card review-item"><div class="st ${r.ok?'ok':'bad'}">${r.ok?'✅':'❌'} سؤال ${ar(r.i+1)} — صفحة ${ar(r.it.page)}</div>
-    ${r.it.q.id===Q160_NEW||isVerifiedComparison(r.it.q)?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text).replace(/\n/g,'<br>')}</bdi></div>${r.it.q.figure?`<div class="qimg"><img class="reviewed-figure" src="${r.it.q.figure}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
+    ${isVersionedLeak(r.it.q.id)||isVerifiedComparison(r.it.q)?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text).replace(/\n/g,'<br>')}</bdi></div>${r.it.q.figure?`<div class="qimg"><img class="reviewed-figure" src="${r.it.q.figure}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
     <div class="ans">إجابتك: <b>${labeledPowers(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${corrHTML(r.it.q)}</b></div>
     ${whyBox(r.it.q)}
     </div>`;
