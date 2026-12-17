@@ -412,12 +412,36 @@ function correctedQ160(){
 const LEAKS_CORRECTIONS=[{"page":411,"source":"p411-q03","snapshot":{"text":"ن+ن=ن×ن={^ن}ن، ن؟","options":["١","٢","٣","٤"],"steps":["٢+٢=٢×٢={^٢}٢=٤"],"correct":"3","reason":"٢+٢=٢×٢={^٢}٢=٤"},"item":{"id":"p411-q03-v2","type":"multiple_choice","verified":true,"text":"ن+ن=ن×ن={^ن}ن، ن؟","options":["١","٢","٣","٤"],"correct":"1","answerDisplay":"ب","answerSpec":{"type":"multiple_choice","option_index_1based":2},"steps":["من ن + ن = ن × ن نحصل على ن × (ن − ٢) = ٠.","ن = ٢ يحقق المساويات: ٢ + ٢ = ٢ × ٢ = {^٢}٢ = ٤.","الإجابة من الخيارات: ن = ٢."]}},{"page":412,"source":"p412-q25","snapshot":{"text":"قارن بين: القيمة الأولى ١ ، القيمة الثانية {^١-}(٤٠٫١)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"steps":["{^١-}(٤٠٫١) = {frac:١|٤٠٫١} أصغر من ١","القيمة الثانية أكبر."],"correct":"1","reason":"{^١-}(٤٠٫١) = {frac:١|٤٠٫١} أصغر من ١ القيمة الثانية أكبر."},"item":{"id":"p412-q25-v2","type":"multiple_choice","verified":true,"text":"قارن بين: القيمة الأولى ١ ، القيمة الثانية {^١-}(٤٠٫١)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"correct":"0","answerDisplay":"أ","answerSpec":{"type":"multiple_choice","option_index_1based":1},"steps":["القيمة الأولى تساوي ١.","القيمة الثانية: {^١-}(٤٠٫١) = {frac:١|٤٠٫١}، وهي أصغر من ١.","إذن القيمة الأولى أكبر."]}},{"page":413,"source":"p413-q21","snapshot":{"text":"قارن بين: القيمة الأولى (٢×٢)+١ ، القيمة الثانية ٣×(٤÷٢)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"steps":["٥  =  ٥","القيمتان متساويتان."],"correct":"2","reason":"٥  =  ٥ القيمتان متساويتان."},"item":{"id":"p413-q21-v2","type":"multiple_choice","verified":true,"text":"قارن بين: القيمة الأولى (٢×٢)+١ ، القيمة الثانية ٣×(٤÷٢)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"correct":"1","answerDisplay":"ب","answerSpec":{"type":"multiple_choice","option_index_1based":2},"steps":["القيمة الأولى: (٢ × ٢) + ١ = ٥.","القيمة الثانية: ٣ × (٤ ÷ ٢) = ٣ × ٢ = ٦.","إذن القيمة الثانية أكبر."]}}];
 // This exact source does not specify what the third share is a fraction of.
 const HELD_LEAK_QUESTION={"page":412,"source":"p412-q11","snapshot":{"text":"وزع على ٣ اخوات: ربع المبلغ ونصفه ومثله، النسبة من ماله؟","options":["٥٠٪","٦٢٫٥٪","٧٥٪","٢٥٪"],"steps":["{frac:٥|٨}=٦٢٫٥٪"],"correct":"1","reason":"{frac:٥|٨}=٦٢٫٥٪"}};
+// Fresh-only content revisions. Original source ids, answers and stored progress stay intact.
+const DEC17_RULES={"p145-q06":{"text":"سافر محمد من المدينة أ إلى المدينة ب، واستغرقت القيادة ٧ ساعات دون احتساب الاستراحات. واستراح ٤ مرات، كل مرة ربع ساعة، ووصل الساعة ٧ مساءً. فمتى انطلق؟","options":["١٢:٠٠","١١:٠٠","١٢:٢٠","٢:٣٠"],"key":2,"answer":"١١ صباحًا","steps":["٤ استراحات، كل واحدة ربع ساعة، مجموعها ساعة.","تستغرق الرحلة كلها ٨ ساعات: ٧ ساعات قيادة وساعة استراحة.","قبل السابعة مساءً بثماني ساعات تكون الساعة ١١ صباحًا.","الإجابة: ب، ١١ صباحًا."],"page":145,"old":{"answerSpec":{"option_index_1based":2,"type":"multiple_choice"},"text":null,"options":null,"steps":null,"reason":"Sevenhoursdrivingplusonehourstops;19:00-8hours","figure":null,"image":[22935,3845435226],"rect":[48.15234375,556.125,546.90234375,643.875],"number":34},"id":"p145-q06-v2"},"p179-q08":{"text":"يوفر خالد ٢٢٪ من راتبه، وسعد يوفر ١٤٪ من راتبه. إذا كان راتب خالد يساوي راتب سعد ووفر خالد ١٥٤٠ ريالًا، فكم يوفر سعد؟","options":["١٠٠٠ ريال","٩٨٠ ريالًا","٧٨٠ ريالًا","٦٦٠ ريالًا"],"key":2,"answer":"٩٨٠ ريالًا","steps":["تمثل ١٥٤٠ ريالًا ٢٢٪ من راتب خالد؛ إذن راتبه ٧٠٠٠ ريال.","راتب سعد مثله، و١٤٪ من ٧٠٠٠ ريال تساوي ٩٨٠ ريالًا.","الإجابة: ب، ٩٨٠ ريالًا."],"page":179,"old":{"answerSpec":{"option_index_1based":2,"type":"multiple_choice"},"text":null,"options":null,"steps":null,"reason":null,"figure":null,"image":[19183,3491047808],"rect":[48.15234375,679.875,546.90234375,748.125],"number":7},"id":"p179-q08-v2"},"p180-q03":{"text":"تنتج آلة ١٥٠٠ رغيف في الساعة، وتنتج أخرى ٢٥٠ رغيفًا في الساعة. إذا أنتجت الآلة الأولى ١٨٠٠٠ رغيف، فكم تنتج الآلة الثانية في المدة نفسها؟","options":["٣٠٠٠","١٠٠٠","٢٠٠٠","١٥٠٠"],"key":1,"answer":"٣٠٠٠ رغيف","steps":["تحتاج الآلة الأولى إلى ١٢ ساعة لإنتاج ١٨٠٠٠ رغيف.","في ١٢ ساعة تنتج الآلة الثانية ٣٠٠٠ رغيف، بمعدل ٢٥٠ رغيفًا في الساعة.","الإجابة: أ، ٣٠٠٠ رغيف."],"page":180,"old":{"answerSpec":{"option_index_1based":1,"type":"multiple_choice"},"text":null,"options":null,"steps":null,"reason":null,"figure":null,"image":[21915,3354031943],"rect":[48.15234375,277.875,546.90234375,365.625],"number":10},"id":"p180-q03-v2"},"p185-q02":{"text":"في أحد أيام الاختبارات حضر عدد من الطلاب وغاب طالب واحد، وكان متوسط درجات الطلاب في ذلك اليوم ٨٥. ثم حضر الطالب في اليوم الذي يليه وحصل على ٣٠ درجة، وأصبح المتوسط ٨٠. أوجد عدد الطلاب الكلي.","options":["٩","١٠","١١","١٢"],"key":3,"answer":"١١ طالبًا","steps":["درجة الطالب الذي حضر لاحقًا أقل من المتوسط السابق بـ٥٥ درجة.","انخفض المتوسط بمقدار ٥ درجات لكل طالب؛ ٥٥ مقسومة على ٥ تساوي ١١ طالبًا.","الإجابة: ج، ١١ طالبًا."],"page":185,"old":{"answerSpec":{"option_index_1based":3,"type":"multiple_choice"},"text":null,"options":null,"steps":null,"reason":null,"figure":null,"image":[34543,412573624],"rect":[48.15234375,181.875,546.90234375,288.375],"number":22},"id":"p185-q02-v2"},"p369-q04":{"text":"ما حجم أصغر مكعب بالمتر المكعب يمكن أن يمتلئ بمكعبات أحجامها ١ م³، ٨ م³، ٢٧ م³، على أن يُملأ في كل مرة بمكعبات من حجم واحد فقط، ومن دون فراغات؟","options":["١٢٥","٦٤","٢١٦","٣٤٣"],"key":3,"answer":"٢١٦ م³","steps":["أطوال أضلاع المكعبات الصغيرة: ١، ٢، ٣ أمتار.","المضاعف المشترك الأصغر لهذه الأطوال هو ٦ أمتار.","حجم المكعب الكبير يساوي ٦ × ٦ × ٦ = ٢١٦ م³.","الإجابة: ج، ٢١٦ م³."],"page":369,"old":{"answerSpec":{"option_index_1based":3,"type":"multiple_choice"},"text":null,"options":null,"steps":null,"reason":"lcm of edges 1,2,3 = 6, volume 216","figure":null,"image":[17059,1915654380],"rect":[48.15234375,544.125,546.90234375,611.625],"number":6},"id":"p369-q04-v2"},"p410-q02":{"text":"النسب في الدائرة: ٢٥٪، ٢٠٪، ١٥٪، ١٥٪، ٨٪، ١٧٪. أي نسبتين مجموعهما يساوي أكبر نسبة في الدائرة؟","key":4,"answer":"٨٪ و١٧٪","figure":"keep","steps":["أكبر نسبة في الرسم هي ٢٥٪.","مجموع ٨٪ و١٧٪ يساوي ٢٥٪.","الإجابة: د، ٨٪ و١٧٪."],"page":410,"old":{"answerSpec":{"option_index_1based":4,"type":"multiple_choice"},"text":"دائرة نسب: ٢٥٪ ٣٠٪ ١٥٪ ٨٪ ١٧٪، اي نسبتين مجموعهما = المنول؟","options":["٢٥٪ و٨٪","١٥٪ و١٥٪","٨٪ و١٥٪","٨٪ و١٧٪"],"steps":["المنول=٢٥٪=٨٪+١٧٪"],"reason":"المنول=٢٥٪=٨٪+١٧٪","figure":[21,1003539286],"image":null,"rect":null,"number":null},"id":"p410-q02-v2","options":["٢٥٪ و٨٪","١٥٪ و١٥٪","٨٪ و١٥٪","٨٪ و١٧٪"]},"p411-q18":{"key":1,"answer":"(-٣،-٥)","figure":"remove","steps":["مركز الدائرة هو منتصف القطر. بما أنه نقطة الأصل، فإن إحداثيي الطرف الآخر هما عكس إشارتي إحداثيي الطرف الأول.","الإجابة: أ، (-٣،-٥)."],"page":411,"old":{"answerSpec":{"option_index_1based":1,"type":"multiple_choice"},"text":"دائرة مركزها م(٠،٠)، س ل قطر، س=(٣،٥)، احداثيا ل؟","options":["(-٣،-٥)","(-٤،-٤)","(٢،٦)","(-٤،٤)"],"steps":["نظيرة المركز"],"reason":"نظيرة المركز","figure":[22,1989593866],"image":null,"rect":null,"number":null},"id":"p411-q18-v2","text":"دائرة مركزها م(٠،٠)، س ل قطر، س=(٣،٥)، احداثيا ل؟","options":["(-٣،-٥)","(-٤،-٤)","(٢،٦)","(-٤،٤)"]},"p411-q23":{"omit":true,"page":411,"old":{"answerSpec":{"option_index_1based":2,"type":"multiple_choice"},"text":"مثلثان متشابهان، قيمة س (ضلع ١٤ يقابل...)؟","options":["٨","١٠","١٢","١٤"],"steps":["١٠"],"reason":"١٠","figure":[22,1999836588],"image":null,"rect":null,"number":null}},"p413-q07":{"key":2,"answer":"القيمة الثانية أكبر","figure":"swap","steps":["مساحة المثلث الأول: نصف حاصل ضرب ٢ في ٤، أي ٤ وحدات مربعة.","مساحة المثلث الثاني: نصف حاصل ضرب ٣ في ٣، أي ٤٫٥ وحدات مربعة.","إذن القيمة الثانية أكبر.","الإجابة: ب، القيمة الثانية أكبر."],"page":413,"old":{"answerSpec":{"option_index_1based":2,"type":"multiple_choice"},"text":"بالاستعانة بالشكل، قارن مساحتي مثلثين على شبكة (قاعدة٢ ارتفاع٤ وقاعدة٣ ارتفاع٣)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"],"steps":["٤ أصغر من ٤٫٥","القيمة الثانية أكبر."],"reason":"٤ أصغر من ٤٫٥ القيمة الثانية أكبر.","figure":[22,3954200523],"image":null,"rect":null,"number":null},"id":"p413-q07-v2","text":"بالاستعانة بالشكل، قارن مساحتي مثلثين على شبكة (قاعدة٢ ارتفاع٤ وقاعدة٣ ارتفاع٣)","options":["القيمة الأولى أكبر","القيمة الثانية أكبر","القيمتان متساويتان","المعطيات غير كافية"]}};
+const DEC17_NEW=new Map(Object.entries(DEC17_RULES).filter(([,r])=>r.id).map(([old,r])=>[r.id,{old,r}]));
+function dec17Sig(s){if(!s)return null;let n=2166136261;for(let i=0;i<s.length;i++)n=Math.imul(n^s.charCodeAt(i),16777619);return [s.length,n>>>0];}
+function dec17Reviewed(q,r){
+  if(!q?.verified||q.__ed||q.edited||q.optLabels||q.readerImage||q.type!=='multiple_choice')return false;
+  const old=r.old, spec=q.__sh?.spec||q.answerSpec, same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+  return spec?.type===old.answerSpec.type&&spec.option_index_1based===old.answerSpec.option_index_1based&&
+    same(q.text,old.text)&&same(q.options,old.options)&&same(q.steps,old.steps)&&same(q.reason||null,old.reason)&&
+    same(dec17Sig(q.figure),old.figure)&&same(dec17Sig(q.image),old.image)&&same(q.sourceRect,old.rect)&&same(q.displayNumber,old.number);
+}
+function dec17Item(q,r){
+  const f={id:r.id,verified:true,type:'multiple_choice',text:r.text,options:r.options.slice(),
+    correct:String(r.key-1),answerSpec:{type:'multiple_choice',option_index_1based:r.key},answerDisplay:r.answer,steps:r.steps.slice()};
+  if(r.figure==='keep')f.figure=q.figure;
+  if(r.figure==='swap')f.figure='p413-q07-figure-v2.png';
+  STEP_SOL[r.id]={s:f.steps};return f;
+}
+function dec17Fresh(items,leaks){
+ return items.flatMap(it=>{const r=DEC17_RULES[it.q.id];
+   if(!r||r.page!==it.page||(r.page>=401)!==leaks||!dec17Reviewed(it.q,r))return [it];
+   return r.omit?[]:[{...it,q:dec17Item(it.q,r)}];});
+}
 const LEAKS_NEW_IDS=new Set(LEAKS_CORRECTIONS.map(r=>r.item.id));
-function isVersionedLeak(id){return id===Q160_NEW||LEAKS_NEW_IDS.has(id);}
+function isVersionedLeak(id){return id===Q160_NEW||LEAKS_NEW_IDS.has(id)||(DEC17_NEW.get(id)?.r.page>=401);}
 function leakSourceIds(page,ids){
   const sourceIds=new Set(ids);
   if(page===Q160_PAGE&&sourceIds.has(Q160_NEW))sourceIds.add(Q160_LEGACY);
   for(const r of LEAKS_CORRECTIONS)if(page===r.page&&sourceIds.has(r.item.id))sourceIds.add(r.source);
+  for(const id of ids){const v=DEC17_NEW.get(id);if(v?.r.page===page)sourceIds.add(v.old);}
   return [...sourceIds];
 }
 function makeRevisedLeak(rule){
@@ -453,7 +477,7 @@ function correctedBook177(q){
   return fixed;
 }
 function freshBookletQuestions(items){
-  return items.map(it=>{
+  return dec17Fresh(items,false).map(it=>{
     if(it.page!==BOOK177_PAGE||it.q.id!==BOOK177_OLD)return it;
     const fixed=correctedBook177(it.q);
     return fixed?{...it,q:fixed}:it;
@@ -461,6 +485,8 @@ function freshBookletQuestions(items){
 }
 function resolveSavedQuestions(page,questions,ids){
   const matches=questions.filter(q=>ids.includes(q.id));
+  for(const id of new Set(ids)){const v=DEC17_NEW.get(id);if(v?.r.page!==page||matches.some(q=>q.id===id))continue;
+    const old=questions.find(q=>q.id===v.old);if(dec17Reviewed(old,v.r))matches.push(dec17Item(old,v.r));}
   if(page===BOOK177_PAGE&&ids.includes(BOOK177_NEW)&&!matches.some(q=>q.id===BOOK177_NEW)){
     const original=questions.find(q=>q.id===BOOK177_OLD), fixed=original&&correctedBook177(original);
     if(fixed)matches.push(fixed);
@@ -471,7 +497,7 @@ function resolveSavedQuestions(page,questions,ids){
 }
 function freshLeaksQuestions(items){
   const held=HELD_LEAK_QUESTION;
-  return items.filter(it=>!(it.page===held.page&&it.q.id===held.source&&matchesReviewedLeak(it.q,held.snapshot))).map(it=>{
+  return dec17Fresh(items,true).filter(it=>!(it.page===held.page&&it.q.id===held.source&&matchesReviewedLeak(it.q,held.snapshot))).map(it=>{
     if(it.page===Q160_PAGE&&it.q.id===Q160_LEGACY)return {...it,q:correctedQ160()};
     const rule=LEAKS_CORRECTIONS.find(r=>it.page===r.page&&it.q.id===r.source);
     return rule&&matchesReviewedLeak(it.q,rule.snapshot)?{...it,q:makeRevisedLeak(rule)}:it;
@@ -535,7 +561,7 @@ const arD=t=>String(t).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/(
 function labeledPowers(text){
   return esc(text).replace(/([٠-٩0-9]+)\^([+−-]?[٠-٩0-9]+)/g,(_,b,e)=>powerHTML(b,e));
 }
-function corrHTML(q){if(q.id===BOOK177_NEW)return 'ب: ٤٢';if(hasVerifiedComparisonChoices(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return labeledPowers(correctText(q));}
+function corrHTML(q){if(DEC17_NEW.has(q.id))return '<bdi>'+stepHTML(letters[q.answerSpec.option_index_1based-1]+': '+q.answerDisplay)+'</bdi>';if(q.id===BOOK177_NEW)return 'ب: ٤٢';if(hasVerifiedComparisonChoices(q)){const i=q.answerSpec.option_index_1based-1;return esc(letters[i]+': '+comparisonChoice(q,i));}if(q.answerSpec&&q.answerSpec.type==='symbolic'&&SYMDISP[q.id])return '<bdi>'+stepHTML(SYMDISP[q.id])+'</bdi>';return labeledPowers(correctText(q));}
 function fmtAns(q,a){
   if(a===null||a===undefined||a==='')return 'بلا إجابة';
   if(q.type==='multiple_choice')return q.optLabels?(q.optLabels[a]||String(a)):(letters[a]!==undefined?letters[a]:String(a));
@@ -810,7 +836,7 @@ async function resume(sid,pending){
     for(const d of pages)for(const q of resolveSavedQuestions(d.page,d.questions,byPage[d.page]))items.push({page:d.page,q});
     if(items.length!==lite.refs.length)return leaksFailure('missing');
   }else for(const p of Object.keys(byPage)){let d;try{d=await Promise.race([loadPage(Number(p)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('rsv-to')),8000))]);}catch(e){continue;}for(const q of resolveSavedQuestions(Number(p),d.questions,byPage[p]))items.push({page:Number(p),q});}
-  if(lite.refs.some(r=>isVersionedLeak(r.id)||r.id===BOOK177_NEW)&&items.length!==lite.refs.length)return loadFail(lite.title);
+  if(lite.refs.some(r=>isVersionedLeak(r.id)||r.id===BOOK177_NEW||DEC17_NEW.has(r.id))&&items.length!==lite.refs.length)return loadFail(lite.title);
   if(!items.length)return lite.sid==='leaks'?leaksFailure('missing'):bailResume(lite.sid);
   if(lite.mode==='wrongs'){const W=store.get().wrongs||{};items.forEach(it=>{it.wrec=normW(W[it.page+'|'+it.q.id]||null);});}
   const order=lite.refs.map(r=>r.page+'|'+r.id);
@@ -821,7 +847,7 @@ async function resume(sid,pending){
   SESS.startQAt=Date.now();
   if(SESS.timed==='q'&&typeof lite.qrem==='number')SESS.startQAt=Date.now()-Math.max(0,(lite.perQ||60)-lite.qrem)*1000;
   startTick();renderQ();
-  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure(e?.code);}else if(lite.refs?.some(r=>r.id===BOOK177_NEW))loadFail(lite.title);else bailResume(lite.sid);}
+  }catch(e){if(lite.sid==='leaks'){if(pending.isConnected)leaksFailure(e?.code);}else if(lite.refs?.some(r=>r.id===BOOK177_NEW||DEC17_NEW.has(r.id)))loadFail(lite.title);else bailResume(lite.sid);}
 }
 /* ---------- question rendering ---------- */
 function goQ(i){SESS.current=i;SESS.startQAt=Date.now();persistSess();renderQ();window.scrollTo(0,0);}
@@ -867,7 +893,7 @@ function renderQ(){
   view().innerHTML=barHTML(SESS.title,!!SESS.timed)+`
   <div class="prog"><i style="width:${Math.round((i)/n*100)}%"></i></div>
   <div class="qcard">
-    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return q.id!==BOOK177_NEW&&!isVersionedLeak(q.id)&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
+    <div style="display:flex;align-items:center;gap:8px">${(()=>{try{return q.id!==BOOK177_NEW&&!DEC17_NEW.has(q.id)&&!isVersionedLeak(q.id)&&parent.QP.owner&&parent.QP.owner()?'<button type="button" id="qedit" data-id="'+q.id+'" style="background:#3a1f5c;color:#fff;border:0;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">تعديل</button>':''}catch(e){return ''}})()}<div class="qnum" style="flex:1">سؤال ${ar(i+1)} من ${ar(n)}${q.text?'':' · صفحة '+ar(it.page)+' من المذكرة'}</div></div>
     ${q.text?`<div class="qtxt"><bdi>${stepHTML(q.text).replace(/\n/g,'<br>')}</bdi></div>${q.figure?`<div class="qimg"><img class="${isVerifiedComparison(q)?'reviewed-figure':''}" src="${q.figure}" data-q="${q.id}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${(isVerifiedComparison(q)?[]:(q.options||[])).map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img src="${q.readerImage||q.image}" data-q="${q.id}" alt="السؤال" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اسحب الصورة أفقيًا عند الحاجة · اضغط عليها للتكبير </div></div>`}
     ${it.wrec?`<div class="wrec">إجابتك الخاطئة: <b>${esc(fmtAns(q,fromCanon(q,it.wrec.a)))}</b>${it.wrec.corrected?' · <span class="wok">صحّحتها ✅</span>':''}</div>`:''}
     ${input}
@@ -929,7 +955,7 @@ function finish(){
   h+='<h2 class="sec">مراجعة الأسئلة</h2>';
   for(const r of rows){
     h+=`<div class="card review-item"><div class="st ${r.ok?'ok':'bad'}">${r.ok?'✅':'❌'} سؤال ${ar(r.i+1)} — صفحة ${ar(r.it.page)}</div>
-    ${isVersionedLeak(r.it.q.id)||isVerifiedComparison(r.it.q)?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text).replace(/\n/g,'<br>')}</bdi></div>${r.it.q.figure?`<div class="qimg"><img class="reviewed-figure" src="${r.it.q.figure}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
+    ${DEC17_NEW.has(r.it.q.id)||isVersionedLeak(r.it.q.id)||isVerifiedComparison(r.it.q)?`<div class="qtxt"><bdi>${stepHTML(r.it.q.text).replace(/\n/g,'<br>')}</bdi></div>${r.it.q.figure?`<div class="qimg"><img class="reviewed-figure" src="${r.it.q.figure}" alt="شكل السؤال" onclick="zoomImg(this.src)"></div>`:''}<div class="qchoices">${r.it.q.options.map((c,k)=>`<div class="qch"><b>${letters[k]} )</b> <bdi>${stepHTML(c)}</bdi></div>`).join('')}</div>`:`<div class="qimg"><img loading="lazy" src="${r.it.q.readerImage||r.it.q.image}" data-q="${r.it.q.id}" onload="fitImg(this)" onclick="zoomImg(this.src)"><div class="zoomhint">اضغط على الصورة للتكبير </div></div>`}
     <div class="ans">إجابتك: <b>${labeledPowers(respLabel(r.it.q,r.a))}</b> · الصحيح: <b>${corrHTML(r.it.q)}</b></div>
     ${whyBox(r.it.q)}
     </div>`;
